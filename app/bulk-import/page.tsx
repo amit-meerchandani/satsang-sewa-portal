@@ -35,8 +35,8 @@ export default function BulkImportPage() {
     setIsImported(false);
 
     const buffer = await file.arrayBuffer();
-    const existingINos = new Set(mockSewadars.map((s) => s.iNo.toUpperCase()));
-    const results = parseBulkExcelFile(buffer, existingINos);
+    const existingIdNos = new Set(mockSewadars.map((s) => s.idNo.toUpperCase()));
+    const results = parseBulkExcelFile(buffer, existingIdNos);
     setParsedRows(results);
   };
 
@@ -113,9 +113,7 @@ export default function BulkImportPage() {
         </div>
       )}
 
-      {/* =================================================================== */}
-      {/* CENTERED BULK IMPORT CARD (Matching Reference Layout & Portal Theme) */}
-      {/* =================================================================== */}
+      {/* CENTERED BULK IMPORT CARD */}
       <div className="max-w-2xl mx-auto bg-white border border-[#D1D5DB] rounded-xl shadow-sm overflow-hidden">
         {/* Card Header */}
         <div className="px-6 pt-6 pb-4 flex items-start justify-between">
@@ -228,7 +226,7 @@ export default function BulkImportPage() {
             <div className="border-t border-[#E5E7EB] w-full" />
           </div>
 
-          {/* Template Download Bar (Matches URL input bar layout from reference) */}
+          {/* Template Download Bar */}
           <div>
             <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6B7280] mb-1.5">
               Need the Standard Format?
@@ -253,7 +251,7 @@ export default function BulkImportPage() {
         <div className="px-6 py-4 bg-[#FAFAFA] border-t border-[#E5E7EB] flex items-center justify-between gap-3">
           <div className="flex items-center gap-1.5 text-xs text-[#6B7280]">
             <Info size={14} className="text-[#7A1315]" />
-            <span>Link multiple history rows using <strong className="text-[#374151]">I No.</strong></span>
+            <span>Link multiple history rows using <strong className="text-[#374151]">ID No.</strong></span>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -276,9 +274,7 @@ export default function BulkImportPage() {
         </div>
       </div>
 
-      {/* =================================================================== */}
-      {/* VALIDATION & PREVIEW TABLE (Appears Automatically After File Load)  */}
-      {/* =================================================================== */}
+      {/* VALIDATION & PREVIEW TABLE */}
       {parsedRows.length > 0 && (
         <div className="bg-white border border-[#D1D5DB] rounded-lg shadow-xs overflow-hidden">
           <div className="px-5 py-3 bg-[#FAFAFA] border-b border-[#E5E7EB] flex flex-wrap items-center justify-between gap-2">
@@ -303,7 +299,7 @@ export default function BulkImportPage() {
                 <tr className="bg-[#ECECEC] border-b border-[#D1D5DB] text-[#1F2937] font-bold uppercase">
                   <th className="py-2.5 px-3">Row</th>
                   <th className="py-2.5 px-3">Status</th>
-                  <th className="py-2.5 px-3">I No.</th>
+                  <th className="py-2.5 px-3">ID No.</th>
                   <th className="py-2.5 px-3">Full Name</th>
                   <th className="py-2.5 px-3">Centre</th>
                   <th className="py-2.5 px-3">Area</th>
@@ -333,7 +329,7 @@ export default function BulkImportPage() {
                         </div>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 font-bold text-[#7A1315]">{row.data.iNo || '-'}</td>
+                    <td className="py-2.5 px-3 font-bold text-[#7A1315]">{row.data.idNo || '-'}</td>
                     <td className="py-2.5 px-3 font-bold text-[#111827]">{row.data.name || '-'}</td>
                     <td className="py-2.5 px-3 text-[#374151]">{row.data.centre || '-'}</td>
                     <td className="py-2.5 px-3 text-[#374151]">{row.data.area || '-'}</td>
