@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { mockSewadars } from '@/data/mockSewadars';
+import { mockSewadars, getLatestApprovalDate } from '@/data/mockSewadars';
 import SewadarTable from '@/components/dashboard/SewadarTable';
 import { exportSewadarsToExcel } from '@/lib/exportToExcel';
 import { Baby, Search, RotateCcw, Filter, SlidersHorizontal, FileDown } from 'lucide-react';
@@ -35,8 +35,8 @@ export default function BaalSatsangPage() {
       if (query.trim()) {
         const q = query.toLowerCase().trim();
         const matchesName = item.name.toLowerCase().includes(q);
-        const matchesINo = item.iNo.toLowerCase().includes(q);
-        if (!matchesName && !matchesINo) return false;
+        const matchesIdNo = item.idNo.toLowerCase().includes(q);
+        if (!matchesName && !matchesIdNo) return false;
       }
       if (selectedCentre !== 'ALL' && item.centre !== selectedCentre) {
         return false;
@@ -44,10 +44,11 @@ export default function BaalSatsangPage() {
       if (selectedArea !== 'ALL' && item.area !== selectedArea) {
         return false;
       }
-      if (dateFrom && item.dateOfJoining < dateFrom) {
+      const approvalDate = getLatestApprovalDate(item);
+      if (dateFrom && approvalDate < dateFrom) {
         return false;
       }
-      if (dateTo && item.dateOfJoining > dateTo) {
+      if (dateTo && approvalDate > dateTo) {
         return false;
       }
       return true;
@@ -142,11 +143,11 @@ export default function BaalSatsangPage() {
           <div className="p-5 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
               <div>
-                <label className="block font-semibold text-[#374151] mb-1.5">Search Name / I No.</label>
+                <label className="block font-semibold text-[#374151] mb-1.5">Search Name / ID No.</label>
                 <div className="relative">
                   <input
                     type="text"
-                    placeholder="Type name or BSK I No..."
+                    placeholder="Type name or BSK ID No..."
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     className="w-full pl-8 pr-3 py-2 border border-[#D1D5DB] rounded text-xs focus:outline-none focus:border-[#7A1315] text-[#1F2937]"
@@ -185,7 +186,7 @@ export default function BaalSatsangPage() {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block font-semibold text-[#374151] mb-1.5">From Date</label>
+                  <label className="block font-semibold text-[#374151] mb-1.5">Approval From</label>
                   <input
                     type="date"
                     value={dateFrom}
@@ -194,7 +195,7 @@ export default function BaalSatsangPage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-[#374151] mb-1.5">To Date</label>
+                  <label className="block font-semibold text-[#374151] mb-1.5">Approval To</label>
                   <input
                     type="date"
                     value={dateTo}

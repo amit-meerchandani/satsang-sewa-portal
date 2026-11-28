@@ -1,4 +1,4 @@
-import { Sewadar } from '@/lib/types';
+import { Sewadar, SewaRole, HistoryRecord } from '@/lib/types';
 
 export const mockSewadars: Sewadar[] = [
   // =========================================================================
@@ -6,7 +6,7 @@ export const mockSewadars: Sewadar[] = [
   // =========================================================================
   {
     srNo: 1,
-    iNo: 'SK-101',
+    idNo: 'SK-101',
     beasId: 'B-88392',
     name: 'Rajesh Kumar Mehta',
     gender: 'Male',
@@ -26,8 +26,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Retired Govt. Teacher',
     professionDetail: 'Senior Secondary Education',
     dateOfJoining: '2018-05-12',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Dedicated and punctual discourse speaker.',
+    satsangPoint: 'Kardhani Point',
+    subCenter: 'Govindpura',
     centre: 'Jhotwara',
     area: 'Jaipur',
     sewa: 'SK',
@@ -40,9 +42,10 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SK',
         status: 'Extension',
         letterId: 'SCI/RAJ/2024/091',
+        dateOfApproval: '2024-03-22',
         fromDate: '2024-04-01',
         tillDate: '2029-03-31',
-        remarks: 'Extension for 5 Years by SCI'
+        remarks: 'Extension for 5 Years by SCI',
       },
       {
         id: 'h-102',
@@ -51,15 +54,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SK',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2019/114',
+        dateOfApproval: '2019-03-18',
         fromDate: '2019-04-01',
         tillDate: '2024-03-31',
-        remarks: 'Appointed for 5 Years'
-      }
-    ]
+        remarks: 'Appointed for 5 Years',
+      },
+    ],
   },
   {
     srNo: 2,
-    iNo: 'SK-102',
+    idNo: 'SK-102',
     beasId: 'B-77210',
     name: 'Mohan Lal Verma',
     gender: 'Male',
@@ -79,8 +83,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Business / Retail',
     professionDetail: 'Textile Trading',
     dateOfJoining: '2019-11-04',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Discourse certified for Jaipur Central area.',
+    satsangPoint: 'Chitrakoot Point',
+    subCenter: 'Nirman Nagar',
     centre: 'Vaishali Nagar',
     area: 'Jaipur',
     sewa: 'SK',
@@ -93,9 +99,10 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SK',
         status: 'Extension',
         letterId: 'SCI/RAJ/2024/012',
+        dateOfApproval: '2024-10-20',
         fromDate: '2024-11-01',
         tillDate: '2026-10-31',
-        remarks: 'Extension for 2 Years'
+        remarks: 'Extension for 2 Years',
       },
       {
         id: 'h-104',
@@ -104,15 +111,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SK',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2019/088',
+        dateOfApproval: '2019-10-22',
         fromDate: '2019-11-01',
         tillDate: '2024-10-31',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 3,
-    iNo: 'SK-103',
+    idNo: 'SK-103',
     beasId: 'B-61092',
     name: 'Kuldeep Singh Ahluwalia',
     gender: 'Male',
@@ -132,8 +140,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Academician',
     professionDetail: 'College Associate Professor',
     dateOfJoining: '2017-03-18',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Certified for main Sunday discourses.',
+    satsangPoint: 'Tilak Nagar Point',
+    subCenter: 'Raja Park',
     centre: 'Adarsh Nagar',
     area: 'Jaipur',
     sewa: 'SK',
@@ -146,15 +156,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SK',
         status: 'Extension',
         letterId: 'SCI/RAJ/2022/190',
+        dateOfApproval: '2022-03-20',
         fromDate: '2022-04-01',
         tillDate: '2027-03-31',
-        remarks: 'Extension for 5 Years'
-      }
-    ]
+        remarks: 'Extension for 5 Years',
+      },
+    ],
   },
   {
     srNo: 4,
-    iNo: 'SK-104',
+    idNo: 'SK-104',
     beasId: 'B-52901',
     name: 'Harish Chander Arora',
     gender: 'Male',
@@ -174,8 +185,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Trading',
     professionDetail: 'Hardware & Tools Merchant',
     dateOfJoining: '2016-09-22',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Regular zonal speaker.',
+    satsangPoint: 'Hope Circus Point',
+    subCenter: 'Moti Doongri',
     centre: 'Alwar City',
     area: 'Alwar',
     sewa: 'SK',
@@ -188,15 +201,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SK',
         status: 'Extension',
         letterId: 'SCI/RAJ/2021/301',
+        dateOfApproval: '2021-09-18',
         fromDate: '2021-10-01',
         tillDate: '2026-09-30',
-        remarks: 'Extension for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Extension for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 5,
-    iNo: 'SK-105',
+    idNo: 'SK-105',
     beasId: 'B-74112',
     name: 'Satish Kumar Grover',
     gender: 'Male',
@@ -216,8 +230,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Education / Coaching',
     professionDetail: 'Institute Director',
     dateOfJoining: '2020-01-15',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Conducts weekly evening sessions.',
+    satsangPoint: 'Madanganj Point',
+    subCenter: 'Civil Lines',
     centre: 'Kishangarh',
     area: 'Ajmer',
     sewa: 'SK',
@@ -230,15 +246,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SK',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2020/094',
+        dateOfApproval: '2020-01-20',
         fromDate: '2020-02-01',
         tillDate: '2025-01-31',
-        remarks: 'Appointed for 5 Years'
-      }
-    ]
+        remarks: 'Appointed for 5 Years',
+      },
+    ],
   },
   {
     srNo: 6,
-    iNo: 'SK-106',
+    idNo: 'SK-106',
     beasId: 'B-48192',
     name: 'Balwant Rai Malhotra',
     gender: 'Male',
@@ -258,8 +275,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Retired Civil Servant',
     professionDetail: 'Irrigation Department',
     dateOfJoining: '2015-08-30',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Senior discourse advisory member.',
+    satsangPoint: 'Paota Point',
+    subCenter: 'Mandore Road',
     centre: 'Jodhpur Main',
     area: 'Jodhpur',
     sewa: 'SK',
@@ -272,15 +291,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SK',
         status: 'Extension',
         letterId: 'SCI/RAJ/2020/412',
+        dateOfApproval: '2020-08-21',
         fromDate: '2020-09-01',
         tillDate: '2025-08-31',
-        remarks: 'Extension for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Extension for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 7,
-    iNo: 'SK-107',
+    idNo: 'SK-107',
     beasId: 'B-69213',
     name: 'Naresh Kumar Sehgal',
     gender: 'Male',
@@ -300,8 +320,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Financial Consultant',
     professionDetail: 'Auditor & Tax Advisor',
     dateOfJoining: '2019-04-18',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Punctual speaker for Bikaner district.',
+    satsangPoint: 'Khaturia Point',
+    subCenter: 'JNV Colony',
     centre: 'Bikaner City',
     area: 'Bikaner',
     sewa: 'SK',
@@ -314,15 +336,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SK',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2019/210',
+        dateOfApproval: '2019-04-20',
         fromDate: '2019-05-01',
         tillDate: '2024-04-30',
-        remarks: 'Appointed for 5 Years'
-      }
-    ]
+        remarks: 'Appointed for 5 Years',
+      },
+    ],
   },
   {
     srNo: 8,
-    iNo: 'SK-108',
+    idNo: 'SK-108',
     beasId: 'B-83190',
     name: 'Jagmohan Singh Bedi',
     gender: 'Male',
@@ -342,8 +365,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Industrialist',
     professionDetail: 'Packaging Machinery',
     dateOfJoining: '2021-02-14',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Allocated to evening weekly sessions.',
+    satsangPoint: 'Bhimganj Mandi Point',
+    subCenter: 'Station Area',
     centre: 'Kota Junction',
     area: 'Kota',
     sewa: 'SK',
@@ -356,15 +381,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SK',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2021/119',
+        dateOfApproval: '2021-02-18',
         fromDate: '2021-03-01',
         tillDate: '2026-02-28',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 9,
-    iNo: 'SK-109',
+    idNo: 'SK-109',
     beasId: 'B-57120',
     name: 'Tilak Raj Kapoor',
     gender: 'Male',
@@ -384,8 +410,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Legal Practitioner',
     professionDetail: 'Advocate',
     dateOfJoining: '2018-11-29',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Discourse schedule confirmed across Mewar zone.',
+    satsangPoint: 'Sector 4 Point',
+    subCenter: 'Hiran Magri',
     centre: 'Udaipur City',
     area: 'Udaipur',
     sewa: 'SK',
@@ -398,15 +426,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SK',
         status: 'Extension',
         letterId: 'SCI/RAJ/2023/182',
+        dateOfApproval: '2023-11-20',
         fromDate: '2023-12-01',
         tillDate: '2028-11-30',
-        remarks: 'Extension for 5 Years'
-      }
-    ]
+        remarks: 'Extension for 5 Years',
+      },
+    ],
   },
   {
     srNo: 10,
-    iNo: 'SK-110',
+    idNo: 'SK-110',
     beasId: 'B-63912',
     name: 'Om Prakash Chhabra',
     gender: 'Male',
@@ -426,8 +455,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Agro Business',
     professionDetail: 'Seed & Fertilizer Distribution',
     dateOfJoining: '2017-07-08',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Discourse coordinator for Shekhawati region.',
+    satsangPoint: 'Piprali Road Point',
+    subCenter: 'Station Area',
     centre: 'Sikar Main',
     area: 'Sikar',
     sewa: 'SK',
@@ -440,15 +471,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SK',
         status: 'Extension',
         letterId: 'SCI/RAJ/2022/304',
+        dateOfApproval: '2022-07-19',
         fromDate: '2022-08-01',
         tillDate: '2027-07-31',
-        remarks: 'Extension for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Extension for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 11,
-    iNo: 'SK-111',
+    idNo: 'SK-111',
     beasId: 'B-71904',
     name: 'Davinder Nath Sharma',
     gender: 'Male',
@@ -468,8 +500,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Government Service',
     professionDetail: 'Education Officer',
     dateOfJoining: '2019-12-01',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Assigned to central discourse.',
+    satsangPoint: 'Purani Aabadi Point',
+    subCenter: 'Sukhadia Circle',
     centre: 'Sri Ganganagar Main',
     area: 'Sri Ganganagar',
     sewa: 'SK',
@@ -482,15 +516,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SK',
         status: 'Extension',
         letterId: 'SCI/RAJ/2024/099',
+        dateOfApproval: '2024-11-22',
         fromDate: '2024-12-01',
         tillDate: '2026-11-30',
-        remarks: 'Extension for 2 Years'
-      }
-    ]
+        remarks: 'Extension for 2 Years',
+      },
+    ],
   },
   {
     srNo: 12,
-    iNo: 'SK-112',
+    idNo: 'SK-112',
     beasId: 'B-81042',
     name: 'Pawan Kumar Sethi',
     gender: 'Male',
@@ -510,8 +545,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Merchant',
     professionDetail: 'Commission Agent',
     dateOfJoining: '2020-08-16',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Sunday morning discourse certified.',
+    satsangPoint: 'Grain Market Point',
+    subCenter: 'New Mandi',
     centre: 'Suratgarh Mandi',
     area: 'Suratgarh',
     sewa: 'SK',
@@ -524,15 +561,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SK',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2020/314',
+        dateOfApproval: '2020-08-20',
         fromDate: '2020-09-01',
         tillDate: '2025-08-31',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 13,
-    iNo: 'SK-113',
+    idNo: 'SK-113',
     beasId: 'B-50192',
     name: 'Subhash Chander Anand',
     gender: 'Male',
@@ -552,8 +590,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Retired Bank Manager',
     professionDetail: 'State Bank of India',
     dateOfJoining: '2016-04-10',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Discourse review cleared with distinction.',
+    satsangPoint: 'Bhatner Point',
+    subCenter: 'Old Bus Stand',
     centre: 'Hanumangarh Town',
     area: 'Hanumangarh',
     sewa: 'SK',
@@ -566,15 +606,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SK',
         status: 'Extension',
         letterId: 'SCI/RAJ/2021/410',
+        dateOfApproval: '2021-04-19',
         fromDate: '2021-05-01',
         tillDate: '2026-04-30',
-        remarks: 'Extension for 5 Years'
-      }
-    ]
+        remarks: 'Extension for 5 Years',
+      },
+    ],
   },
   {
     srNo: 14,
-    iNo: 'SK-114',
+    idNo: 'SK-114',
     beasId: 'B-92041',
     name: 'Ravi Kant Mehra',
     gender: 'Male',
@@ -594,8 +635,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Software Engineer',
     professionDetail: 'IT Infrastructure Specialist',
     dateOfJoining: '2022-01-20',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Transferred from suburban centre.',
+    satsangPoint: 'Lohagarh Point',
+    subCenter: 'Mathura Gate',
     centre: 'Bharatpur City',
     area: 'Bharatpur',
     sewa: 'SK',
@@ -608,15 +651,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SK',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2022/015',
+        dateOfApproval: '2022-01-24',
         fromDate: '2022-02-01',
         tillDate: '2027-01-31',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 15,
-    iNo: 'SK-115',
+    idNo: 'SK-115',
     beasId: 'B-45102',
     name: 'Jaswant Singh Sodhi',
     gender: 'Male',
@@ -636,8 +680,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Retired Professor',
     professionDetail: 'Department of Philosophy',
     dateOfJoining: '2015-10-05',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Senior advisory member appointed at Jhotwara.',
+    satsangPoint: 'Niwaru Bypass Point',
+    subCenter: 'Kalwar Road',
     centre: 'Jhotwara',
     area: 'Jaipur',
     sewa: 'SK',
@@ -650,11 +696,12 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SK',
         status: 'Extension',
         letterId: 'SCI/RAJ/2020/508',
+        dateOfApproval: '2020-10-20',
         fromDate: '2020-11-01',
         tillDate: '2025-10-31',
-        remarks: 'Extension for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Extension for 5 Years by SCI',
+      },
+    ],
   },
 
   // =========================================================================
@@ -662,7 +709,7 @@ export const mockSewadars: Sewadar[] = [
   // =========================================================================
   {
     srNo: 16,
-    iNo: 'PT-301',
+    idNo: 'PT-301',
     beasId: 'B-65412',
     name: 'Harpreet Singh Bindra',
     gender: 'Male',
@@ -682,8 +729,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Private Sector',
     professionDetail: 'Maintenance Supervisor',
     dateOfJoining: '2020-03-18',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Main Sunday morning Bani Pathi at Jhotwara.',
+    satsangPoint: 'Guru Nanak Pura Point',
+    subCenter: 'Govindpura',
     centre: 'Jhotwara',
     area: 'Jaipur',
     sewa: 'Pathi',
@@ -696,9 +745,10 @@ export const mockSewadars: Sewadar[] = [
         designation: 'Pathi',
         status: 'Extension',
         letterId: 'SCI/RAJ/2025/119',
+        dateOfApproval: '2025-02-18',
         fromDate: '2025-03-01',
         tillDate: '2027-02-28',
-        remarks: 'Extension for 2 Years'
+        remarks: 'Extension for 2 Years',
       },
       {
         id: 'h-202',
@@ -707,15 +757,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'Pathi',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2020/041',
+        dateOfApproval: '2020-02-20',
         fromDate: '2020-03-01',
         tillDate: '2025-02-28',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 17,
-    iNo: 'PT-302',
+    idNo: 'PT-302',
     beasId: 'B-73891',
     name: 'Surinder Pal Bhatia',
     gender: 'Male',
@@ -735,8 +786,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Accounts',
     professionDetail: 'Senior Accountant',
     dateOfJoining: '2021-09-22',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Morning duty rotation verified.',
+    satsangPoint: 'Sector 7 Point',
+    subCenter: 'Shipra Path',
     centre: 'Mansarovar',
     area: 'Jaipur',
     sewa: 'Pathi',
@@ -749,15 +802,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'Pathi',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2021/208',
+        dateOfApproval: '2021-09-20',
         fromDate: '2021-10-01',
         tillDate: '2026-09-30',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 18,
-    iNo: 'PT-303',
+    idNo: 'PT-303',
     beasId: 'B-60412',
     name: 'Gurvinder Singh Kohli',
     gender: 'Male',
@@ -777,8 +831,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Business',
     professionDetail: 'Auto Spare Parts Dealer',
     dateOfJoining: '2018-06-11',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Sunday morning path duty confirmed.',
+    satsangPoint: 'Kaiser Ganj Point',
+    subCenter: 'Vaishali Ajmer',
     centre: 'Ajmer Main',
     area: 'Ajmer',
     sewa: 'Pathi',
@@ -791,15 +847,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'Pathi',
         status: 'Extension',
         letterId: 'SCI/RAJ/2023/341',
+        dateOfApproval: '2023-06-21',
         fromDate: '2023-07-01',
         tillDate: '2028-06-30',
-        remarks: 'Extension for 5 Years'
-      }
-    ]
+        remarks: 'Extension for 5 Years',
+      },
+    ],
   },
   {
     srNo: 19,
-    iNo: 'PT-304',
+    idNo: 'PT-304',
     beasId: 'B-67891',
     name: 'Rajinder Kumar Bajaj',
     gender: 'Male',
@@ -819,8 +876,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Private Job',
     professionDetail: 'Retail Store Manager',
     dateOfJoining: '2019-11-20',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Special session recitation assigned.',
+    satsangPoint: 'Alwar Gate Point',
+    subCenter: 'Moti Doongri',
     centre: 'Alwar Gate',
     area: 'Alwar',
     sewa: 'Pathi',
@@ -833,15 +892,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'Pathi',
         status: 'Extension',
         letterId: 'SCI/RAJ/2024/490',
+        dateOfApproval: '2024-11-19',
         fromDate: '2024-12-01',
         tillDate: '2026-11-30',
-        remarks: 'Extension for 2 Years by SCI'
-      }
-    ]
+        remarks: 'Extension for 2 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 20,
-    iNo: 'PT-305',
+    idNo: 'PT-305',
     beasId: 'B-58901',
     name: 'Manmohan Singh Taneja',
     gender: 'Male',
@@ -861,8 +921,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Self Employed',
     professionDetail: 'Packaging Distributor',
     dateOfJoining: '2017-04-19',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Pronunciation and cadence review passed.',
+    satsangPoint: 'Circular Road Point',
+    subCenter: 'Kumher Gate',
     centre: 'Bharatpur Main',
     area: 'Bharatpur',
     sewa: 'Pathi',
@@ -875,15 +937,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'Pathi',
         status: 'Extension',
         letterId: 'SCI/RAJ/2022/112',
+        dateOfApproval: '2022-04-21',
         fromDate: '2022-05-01',
         tillDate: '2027-04-30',
-        remarks: 'Extension for 5 Years'
-      }
-    ]
+        remarks: 'Extension for 5 Years',
+      },
+    ],
   },
   {
     srNo: 21,
-    iNo: 'PT-306',
+    idNo: 'PT-306',
     beasId: 'B-84192',
     name: 'Davinder Pal Chopra',
     gender: 'Male',
@@ -903,8 +966,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Trading',
     professionDetail: 'Dry Fruits & Spices Merchant',
     dateOfJoining: '2022-02-10',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Cadence re-evaluated successfully.',
+    satsangPoint: 'Junagarh Point',
+    subCenter: 'Rani Bazar',
     centre: 'Bikaner City',
     area: 'Bikaner',
     sewa: 'Pathi',
@@ -917,15 +982,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'Pathi',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2022/089',
+        dateOfApproval: '2022-02-18',
         fromDate: '2022-03-01',
         tillDate: '2027-02-28',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 22,
-    iNo: 'PT-307',
+    idNo: 'PT-307',
     beasId: 'B-51092',
     name: 'Amarjeet Singh Saluja',
     gender: 'Male',
@@ -945,8 +1011,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Retired Postal Assistant',
     professionDetail: 'India Post',
     dateOfJoining: '2016-08-14',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Senior Bani Pathi for Gangapur zone.',
+    satsangPoint: 'Station Road Point',
+    subCenter: 'Udai Mod',
     centre: 'Gangapur City Main',
     area: 'Gangapur City',
     sewa: 'Pathi',
@@ -959,15 +1027,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'Pathi',
         status: 'Extension',
         letterId: 'SCI/RAJ/2021/498',
+        dateOfApproval: '2021-08-20',
         fromDate: '2021-09-01',
         tillDate: '2026-08-31',
-        remarks: 'Extension for 5 Years'
-      }
-    ]
+        remarks: 'Extension for 5 Years',
+      },
+    ],
   },
   {
     srNo: 23,
-    iNo: 'PT-308',
+    idNo: 'PT-308',
     beasId: 'B-79014',
     name: 'Trilochan Singh Sahni',
     gender: 'Male',
@@ -987,8 +1056,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'IT Professional',
     professionDetail: 'Hardware & Networking',
     dateOfJoining: '2021-05-30',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Sunday morning early recitation assigned.',
+    satsangPoint: 'Junction Point',
+    subCenter: 'Sector 12',
     centre: 'Hanumangarh Junction',
     area: 'Hanumangarh',
     sewa: 'Pathi',
@@ -1001,15 +1072,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'Pathi',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2021/214',
+        dateOfApproval: '2021-05-22',
         fromDate: '2021-06-01',
         tillDate: '2026-05-31',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 24,
-    iNo: 'PT-309',
+    idNo: 'PT-309',
     beasId: 'B-62190',
     name: 'Kanwaljit Singh Lamba',
     gender: 'Male',
@@ -1029,8 +1101,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Business',
     professionDetail: 'Building Material Supplier',
     dateOfJoining: '2018-09-17',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Periodic cadence review passed.',
+    satsangPoint: 'Gagron Road Point',
+    subCenter: 'Mama Bhanja',
     centre: 'Jhalawar City',
     area: 'Jhalawar-I',
     sewa: 'Pathi',
@@ -1043,15 +1117,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'Pathi',
         status: 'Extension',
         letterId: 'SCI/RAJ/2023/112',
+        dateOfApproval: '2023-09-20',
         fromDate: '2023-10-01',
         tillDate: '2028-09-30',
-        remarks: 'Extension for 5 Years'
-      }
-    ]
+        remarks: 'Extension for 5 Years',
+      },
+    ],
   },
   {
     srNo: 25,
-    iNo: 'PT-310',
+    idNo: 'PT-310',
     beasId: 'B-77491',
     name: 'Inderjit Singh Duggal',
     gender: 'Male',
@@ -1071,8 +1146,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Agriculture / Trading',
     professionDetail: 'Grain Brokerage',
     dateOfJoining: '2020-07-25',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Weekly allocation confirmed.',
+    satsangPoint: 'Mandi Road Point',
+    subCenter: 'Pachpahar',
     centre: 'Bhawani Mandi',
     area: 'Jhalawar-II',
     sewa: 'Pathi',
@@ -1085,15 +1162,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'Pathi',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2020/289',
+        dateOfApproval: '2020-07-22',
         fromDate: '2020-08-01',
         tillDate: '2025-07-31',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 26,
-    iNo: 'PT-311',
+    idNo: 'PT-311',
     beasId: 'B-69012',
     name: 'Balkar Singh Rekhi',
     gender: 'Male',
@@ -1113,8 +1191,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Banking Sector',
     professionDetail: 'Cooperative Bank Manager',
     dateOfJoining: '2019-01-14',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Assigned as primary Pathi for Jhunjhunu.',
+    satsangPoint: 'Collectorate Point',
+    subCenter: 'Khetri Mod',
     centre: 'Jhunjhunu Town',
     area: 'Jhunjhunu',
     sewa: 'Pathi',
@@ -1127,15 +1207,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'Pathi',
         status: 'Extension',
         letterId: 'SCI/RAJ/2024/028',
+        dateOfApproval: '2024-01-20',
         fromDate: '2024-02-01',
         tillDate: '2026-01-31',
-        remarks: 'Extension for 2 Years'
-      }
-    ]
+        remarks: 'Extension for 2 Years',
+      },
+    ],
   },
   {
     srNo: 27,
-    iNo: 'PT-312',
+    idNo: 'PT-312',
     beasId: 'B-55904',
     name: 'Gurcharan Singh Sabharwal',
     gender: 'Male',
@@ -1155,8 +1236,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Business',
     professionDetail: 'Textile Printing & Dyeing',
     dateOfJoining: '2017-11-09',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Senior rotation verified.',
+    satsangPoint: 'Ratanada Point',
+    subCenter: 'Circuit House',
     centre: 'Jodhpur Ratanada',
     area: 'Jodhpur',
     sewa: 'Pathi',
@@ -1169,15 +1252,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'Pathi',
         status: 'Extension',
         letterId: 'SCI/RAJ/2022/419',
+        dateOfApproval: '2022-11-18',
         fromDate: '2022-12-01',
         tillDate: '2027-11-30',
-        remarks: 'Extension for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Extension for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 28,
-    iNo: 'PT-313',
+    idNo: 'PT-313',
     beasId: 'B-85412',
     name: 'Satwant Singh Oberoi',
     gender: 'Male',
@@ -1197,8 +1281,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Engineering Contractor',
     professionDetail: 'Govt. Civil Works',
     dateOfJoining: '2022-04-12',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Assigned as reserve reader and Pathi.',
+    satsangPoint: 'Vigyan Nagar Point',
+    subCenter: 'Chhatrapura',
     centre: 'Kota Vigyan Nagar',
     area: 'Kota',
     sewa: 'Pathi',
@@ -1211,15 +1297,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'Pathi',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2022/190',
+        dateOfApproval: '2022-04-19',
         fromDate: '2022-05-01',
         tillDate: '2027-04-30',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 29,
-    iNo: 'PT-314',
+    idNo: 'PT-314',
     beasId: 'B-49012',
     name: 'Harbhajan Singh Sethi',
     gender: 'Male',
@@ -1239,8 +1326,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Retired State Govt. Employee',
     professionDetail: 'Revenue Department',
     dateOfJoining: '2015-12-03',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Senior rotation verified.',
+    satsangPoint: 'Bawari Gate Point',
+    subCenter: 'Shekhawati Mod',
     centre: 'Fatehpur',
     area: 'Sikar',
     sewa: 'Pathi',
@@ -1253,15 +1342,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'Pathi',
         status: 'Extension',
         letterId: 'SCI/RAJ/2020/601',
+        dateOfApproval: '2020-12-18',
         fromDate: '2021-01-01',
         tillDate: '2025-12-31',
-        remarks: 'Extension for 5 Years'
-      }
-    ]
+        remarks: 'Extension for 5 Years',
+      },
+    ],
   },
   {
     srNo: 30,
-    iNo: 'PT-315',
+    idNo: 'PT-315',
     beasId: 'B-78901',
     name: 'Paramjit Singh Narula',
     gender: 'Male',
@@ -1281,8 +1371,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Hardware Merchant',
     professionDetail: 'Pipes & Fittings Wholesale',
     dateOfJoining: '2021-10-18',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Regular duty roster updated at Jhotwara.',
+    satsangPoint: 'Kanta Chauraha Point',
+    subCenter: 'Kalwar Road',
     centre: 'Jhotwara',
     area: 'Jaipur',
     sewa: 'Pathi',
@@ -1295,11 +1387,12 @@ export const mockSewadars: Sewadar[] = [
         designation: 'Pathi',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2021/418',
+        dateOfApproval: '2021-10-20',
         fromDate: '2021-11-01',
         tillDate: '2026-10-31',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
 
   // =========================================================================
@@ -1307,7 +1400,7 @@ export const mockSewadars: Sewadar[] = [
   // =========================================================================
   {
     srNo: 31,
-    iNo: 'SR-501',
+    idNo: 'SR-501',
     beasId: 'B-99120',
     name: 'Sunita Rani Sharma',
     gender: 'Female',
@@ -1327,8 +1420,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Teaching',
     professionDetail: 'Lecturer in College',
     dateOfJoining: '2021-07-15',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Primary Hindi & Punjabi Reader at Jhotwara.',
+    satsangPoint: 'Niwaru Road Point',
+    subCenter: 'Govindpura',
     centre: 'Jhotwara',
     area: 'Jaipur',
     sewa: 'SR',
@@ -1341,15 +1436,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SR',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2021/308',
+        dateOfApproval: '2021-06-22',
         fromDate: '2021-07-01',
         tillDate: '2026-06-30',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 32,
-    iNo: 'SR-502',
+    idNo: 'SR-502',
     beasId: 'B-87192',
     name: 'Kavita Anand',
     gender: 'Female',
@@ -1369,8 +1465,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Educationist',
     professionDetail: 'School Teacher',
     dateOfJoining: '2022-04-10',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Reading voice assessment cleared.',
+    satsangPoint: 'Sector 3 Point',
+    subCenter: 'Jawahar Circle',
     centre: 'Malviya Nagar',
     area: 'Jaipur',
     sewa: 'SR',
@@ -1383,15 +1481,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SR',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2022/194',
+        dateOfApproval: '2022-04-19',
         fromDate: '2022-05-01',
         tillDate: '2027-04-30',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 33,
-    iNo: 'SR-503',
+    idNo: 'SR-503',
     beasId: 'B-75410',
     name: 'Manpreet Kaur Juneja',
     gender: 'Female',
@@ -1411,8 +1510,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Language Trainer',
     professionDetail: 'Freelance Educator',
     dateOfJoining: '2020-09-05',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Confirmed for weekly Hindi/Punjabi reading.',
+    satsangPoint: 'Subhash Nagar Point',
+    subCenter: 'Bani Park',
     centre: 'Shastri Nagar',
     area: 'Jaipur',
     sewa: 'SR',
@@ -1425,15 +1526,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SR',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2020/410',
+        dateOfApproval: '2020-09-18',
         fromDate: '2020-10-01',
         tillDate: '2025-09-30',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 34,
-    iNo: 'SR-504',
+    idNo: 'SR-504',
     beasId: 'B-82194',
     name: 'Poonam Verma',
     gender: 'Female',
@@ -1453,8 +1555,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Homemaker & Tutor',
     professionDetail: 'Private Tutoring',
     dateOfJoining: '2021-11-12',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Assigned to rotational evening slot.',
+    satsangPoint: 'Chang Gate Point',
+    subCenter: 'Sendra Road',
     centre: 'Beawar',
     area: 'Ajmer',
     sewa: 'SR',
@@ -1467,15 +1571,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SR',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2021/512',
+        dateOfApproval: '2021-11-19',
         fromDate: '2021-12-01',
         tillDate: '2026-11-30',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 35,
-    iNo: 'SR-505',
+    idNo: 'SR-505',
     beasId: 'B-69812',
     name: 'Rashmi Kapoor',
     gender: 'Female',
@@ -1495,8 +1600,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Teacher',
     professionDetail: 'Govt. Primary School',
     dateOfJoining: '2019-03-24',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Annual evaluation successful.',
+    satsangPoint: 'Tijara Point',
+    subCenter: 'Bhiwadi Road',
     centre: 'Tijara',
     area: 'Alwar',
     sewa: 'SR',
@@ -1509,15 +1616,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SR',
         status: 'Extension',
         letterId: 'SCI/RAJ/2024/110',
+        dateOfApproval: '2024-03-20',
         fromDate: '2024-04-01',
         tillDate: '2026-03-31',
-        remarks: 'Extension for 2 Years'
-      }
-    ]
+        remarks: 'Extension for 2 Years',
+      },
+    ],
   },
   {
     srNo: 36,
-    iNo: 'SR-506',
+    idNo: 'SR-506',
     beasId: 'B-61902',
     name: 'Geeta Rani Chhabra',
     gender: 'Female',
@@ -1537,8 +1645,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Education',
     professionDetail: 'Govt. Senior Secondary Teacher',
     dateOfJoining: '2018-08-19',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Term renewal completed.',
+    satsangPoint: 'Fort Road Point',
+    subCenter: 'Kaman Road',
     centre: 'Deeg',
     area: 'Bharatpur',
     sewa: 'SR',
@@ -1551,15 +1661,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SR',
         status: 'Extension',
         letterId: 'SCI/RAJ/2023/241',
+        dateOfApproval: '2023-08-21',
         fromDate: '2023-09-01',
         tillDate: '2028-08-31',
-        remarks: 'Extension for 5 Years'
-      }
-    ]
+        remarks: 'Extension for 5 Years',
+      },
+    ],
   },
   {
     srNo: 37,
-    iNo: 'SR-507',
+    idNo: 'SR-507',
     beasId: 'B-89104',
     name: 'Jasleen Kaur Bedi',
     gender: 'Female',
@@ -1579,8 +1690,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Software Consultant',
     professionDetail: 'Remote IT Support',
     dateOfJoining: '2022-06-30',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Orientation successfully finished.',
+    satsangPoint: 'Nokha Mandi Point',
+    subCenter: 'Nagaur Road',
     centre: 'Nokha',
     area: 'Bikaner',
     sewa: 'SR',
@@ -1593,15 +1706,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SR',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2022/310',
+        dateOfApproval: '2022-06-22',
         fromDate: '2022-07-01',
         tillDate: '2027-06-30',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 38,
-    iNo: 'SR-508',
+    idNo: 'SR-508',
     beasId: 'B-72190',
     name: 'Anita Devi Sethi',
     gender: 'Female',
@@ -1621,8 +1735,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Homemaker',
     professionDetail: 'Community Social Work',
     dateOfJoining: '2020-02-17',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Weekly reading duty verified.',
+    satsangPoint: 'City Road Point',
+    subCenter: 'Karauli Mod',
     centre: 'Hindaun',
     area: 'Gangapur City',
     sewa: 'SR',
@@ -1635,15 +1751,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SR',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2020/190',
+        dateOfApproval: '2020-02-19',
         fromDate: '2020-03-01',
         tillDate: '2025-02-28',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 39,
-    iNo: 'SR-509',
+    idNo: 'SR-509',
     beasId: 'B-94102',
     name: 'Simran Kaur Ahluwalia',
     gender: 'Female',
@@ -1663,8 +1780,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Education',
     professionDetail: 'Senior Secondary Teacher',
     dateOfJoining: '2023-01-11',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Confirmed as regular reader.',
+    satsangPoint: 'Nohar Point',
+    subCenter: 'Bhadra Road',
     centre: 'Nohar',
     area: 'Hanumangarh',
     sewa: 'SR',
@@ -1677,15 +1796,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SR',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2023/048',
+        dateOfApproval: '2023-01-20',
         fromDate: '2023-02-01',
         tillDate: '2025-01-31',
-        remarks: 'Appointed for 2 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 2 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 40,
-    iNo: 'SR-510',
+    idNo: 'SR-510',
     beasId: 'B-68109',
     name: 'Suman Lata Arora',
     gender: 'Female',
@@ -1705,8 +1825,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Business & Retail',
     professionDetail: 'Family Garments Store',
     dateOfJoining: '2019-10-08',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Schedule reallocation verified.',
+    satsangPoint: 'Jhalrapatan Point',
+    subCenter: 'Chandrabhaga',
     centre: 'Jhalrapatan',
     area: 'Jhalawar-I',
     sewa: 'SR',
@@ -1719,15 +1841,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SR',
         status: 'Extension',
         letterId: 'SCI/RAJ/2024/380',
+        dateOfApproval: '2024-10-21',
         fromDate: '2024-11-01',
         tillDate: '2029-10-31',
-        remarks: 'Extension for 5 Years'
-      }
-    ]
+        remarks: 'Extension for 5 Years',
+      },
+    ],
   },
   {
     srNo: 41,
-    iNo: 'SR-511',
+    idNo: 'SR-511',
     beasId: 'B-83901',
     name: 'Harpreet Kaur Sahni',
     gender: 'Female',
@@ -1747,8 +1870,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Laboratory Scientist',
     professionDetail: 'Research Assistant',
     dateOfJoining: '2021-04-20',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Roster updated for spring.',
+    satsangPoint: 'Vidya Vihar Point',
+    subCenter: 'Chirawa Road',
     centre: 'Pilani',
     area: 'Jhunjhunu',
     sewa: 'SR',
@@ -1761,15 +1886,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SR',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2021/192',
+        dateOfApproval: '2021-04-21',
         fromDate: '2021-05-01',
         tillDate: '2026-04-30',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 42,
-    iNo: 'SR-512',
+    idNo: 'SR-512',
     beasId: 'B-63012',
     name: 'Meenakshi Batra',
     gender: 'Female',
@@ -1789,8 +1915,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Banking / Finance',
     professionDetail: 'Senior Auditor',
     dateOfJoining: '2018-12-14',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Performance review approved.',
+    satsangPoint: 'Sardarpura Point',
+    subCenter: 'Jalori Gate',
     centre: 'Jodhpur Sardarpura',
     area: 'Jodhpur',
     sewa: 'SR',
@@ -1803,15 +1931,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SR',
         status: 'Extension',
         letterId: 'SCI/RAJ/2023/491',
+        dateOfApproval: '2023-12-19',
         fromDate: '2024-01-01',
         tillDate: '2028-12-31',
-        remarks: 'Extension for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Extension for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 43,
-    iNo: 'SR-513',
+    idNo: 'SR-513',
     beasId: 'B-88190',
     name: 'Gurleen Kaur Sodhi',
     gender: 'Female',
@@ -1831,8 +1960,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Healthcare',
     professionDetail: 'Pharmacist',
     dateOfJoining: '2022-09-02',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Session reader confirmed.',
+    satsangPoint: 'Talwandi Point',
+    subCenter: 'Jawahar Nagar',
     centre: 'Kota Talwandi',
     area: 'Kota',
     sewa: 'SR',
@@ -1845,15 +1976,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SR',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2022/411',
+        dateOfApproval: '2022-09-20',
         fromDate: '2022-10-01',
         tillDate: '2027-09-30',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 44,
-    iNo: 'SR-514',
+    idNo: 'SR-514',
     beasId: 'B-74019',
     name: 'Neelam Rani Grover',
     gender: 'Female',
@@ -1873,8 +2005,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Handicrafts & Art',
     professionDetail: 'Folk Art Instructor',
     dateOfJoining: '2020-05-18',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Rotational assignment passed.',
+    satsangPoint: 'Sector 5 Point',
+    subCenter: 'Pratap Nagar',
     centre: 'Udaipur Hiran Magri',
     area: 'Udaipur',
     sewa: 'SR',
@@ -1887,15 +2021,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SR',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2020/219',
+        dateOfApproval: '2020-05-20',
         fromDate: '2020-06-01',
         tillDate: '2025-05-31',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 45,
-    iNo: 'SR-515',
+    idNo: 'SR-515',
     beasId: 'B-52940',
     name: 'Ravinder Kaur Malhotra',
     gender: 'Female',
@@ -1915,8 +2050,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Retired Headmistress',
     professionDetail: 'Govt. Girls High School',
     dateOfJoining: '2017-06-21',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Senior reader mentor appointed at Jhotwara.',
+    satsangPoint: 'Jhotwara Bridge Point',
+    subCenter: 'Khatipura',
     centre: 'Jhotwara',
     area: 'Jaipur',
     sewa: 'SR',
@@ -1929,11 +2066,12 @@ export const mockSewadars: Sewadar[] = [
         designation: 'SR',
         status: 'Extension',
         letterId: 'SCI/RAJ/2022/510',
+        dateOfApproval: '2022-06-21',
         fromDate: '2022-07-01',
         tillDate: '2027-06-30',
-        remarks: 'Extension for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Extension for 5 Years by SCI',
+      },
+    ],
   },
 
   // =========================================================================
@@ -1941,7 +2079,7 @@ export const mockSewadars: Sewadar[] = [
   // =========================================================================
   {
     srNo: 46,
-    iNo: 'BSK-201',
+    idNo: 'BSK-201',
     beasId: 'B-10492',
     name: 'Pooja Narang',
     gender: 'Female',
@@ -1961,8 +2099,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Child Psychologist',
     professionDetail: 'School Counselor',
     dateOfJoining: '2023-01-14',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Conducts interactive youth discourses and moral value sessions at Jhotwara.',
+    satsangPoint: 'Tara Nagar Point',
+    subCenter: 'Govindpura',
     centre: 'Jhotwara',
     area: 'Jaipur',
     sewa: 'BSK',
@@ -1975,15 +2115,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'BSK',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2023/512',
+        dateOfApproval: '2022-12-22',
         fromDate: '2023-01-01',
         tillDate: '2025-12-31',
-        remarks: 'Appointed for 2 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 2 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 47,
-    iNo: 'BSK-202',
+    idNo: 'BSK-202',
     beasId: 'B-11904',
     name: 'Amanpreet Kaur Anand',
     gender: 'Female',
@@ -2003,8 +2144,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Teacher',
     professionDetail: 'High School English Teacher',
     dateOfJoining: '2023-06-11',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Induction cleared for primary Baal Satsang batch.',
+    satsangPoint: 'Shipra Path Point',
+    subCenter: 'Agarwal Farm',
     centre: 'Mansarovar',
     area: 'Jaipur',
     sewa: 'BSK',
@@ -2017,15 +2160,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'BSK',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2023/609',
+        dateOfApproval: '2023-06-20',
         fromDate: '2023-07-01',
         tillDate: '2025-06-30',
-        remarks: 'Appointed for 2 Years'
-      }
-    ]
+        remarks: 'Appointed for 2 Years',
+      },
+    ],
   },
   {
     srNo: 48,
-    iNo: 'BSK-203',
+    idNo: 'BSK-203',
     beasId: 'B-12890',
     name: 'Rohit Talwar',
     gender: 'Male',
@@ -2045,8 +2189,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Software Developer',
     professionDetail: 'Mobile Applications Lead',
     dateOfJoining: '2022-08-15',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Discourse module training complete.',
+    satsangPoint: 'Mayo Link Point',
+    subCenter: 'Alwar Gate',
     centre: 'Ajmer Main',
     area: 'Ajmer',
     sewa: 'BSK',
@@ -2059,15 +2205,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'BSK',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2022/418',
+        dateOfApproval: '2022-08-22',
         fromDate: '2022-09-01',
         tillDate: '2027-08-31',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 49,
-    iNo: 'BSK-204',
+    idNo: 'BSK-204',
     beasId: 'B-13901',
     name: 'Divya Manchanda',
     gender: 'Female',
@@ -2087,8 +2234,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Lecturer',
     professionDetail: 'Assistant Professor',
     dateOfJoining: '2023-03-22',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Sunday children session confirmed.',
+    satsangPoint: 'Scheme No. 2 Point',
+    subCenter: 'Lajpat Nagar',
     centre: 'Alwar City',
     area: 'Alwar',
     sewa: 'BSK',
@@ -2101,15 +2250,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'BSK',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2023/118',
+        dateOfApproval: '2023-03-24',
         fromDate: '2023-04-01',
         tillDate: '2025-03-31',
-        remarks: 'Appointed for 2 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 2 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 50,
-    iNo: 'BSK-205',
+    idNo: 'BSK-205',
     beasId: 'B-14192',
     name: 'Harleen Kaur Gandhi',
     gender: 'Female',
@@ -2129,8 +2279,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Teaching',
     professionDetail: 'Commerce Faculty',
     dateOfJoining: '2021-11-05',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Annual Baal sewa review passed.',
+    satsangPoint: 'Golbagh Point',
+    subCenter: 'Ranjit Nagar',
     centre: 'Bharatpur Main',
     area: 'Bharatpur',
     sewa: 'BSK',
@@ -2143,15 +2295,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'BSK',
         status: 'Extension',
         letterId: 'SCI/RAJ/2023/391',
+        dateOfApproval: '2023-11-20',
         fromDate: '2023-12-01',
         tillDate: '2025-11-30',
-        remarks: 'Extension for 2 Years'
-      }
-    ]
+        remarks: 'Extension for 2 Years',
+      },
+    ],
   },
   {
     srNo: 51,
-    iNo: 'BSK-206',
+    idNo: 'BSK-206',
     beasId: 'B-15091',
     name: 'Deepak Vohra',
     gender: 'Male',
@@ -2171,8 +2324,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Banking / Microfinance',
     professionDetail: 'Branch Operations Lead',
     dateOfJoining: '2022-05-19',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Zonal Baal coordinator appointed.',
+    satsangPoint: 'Sadul Colony Point',
+    subCenter: 'Pawanpuri',
     centre: 'Bikaner City',
     area: 'Bikaner',
     sewa: 'BSK',
@@ -2185,15 +2340,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'BSK',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2022/502',
+        dateOfApproval: '2022-05-20',
         fromDate: '2022-06-01',
         tillDate: '2027-05-31',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 52,
-    iNo: 'BSK-207',
+    idNo: 'BSK-207',
     beasId: 'B-16190',
     name: 'Simranjeet Kaur Lamba',
     gender: 'Female',
@@ -2213,8 +2369,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Educator',
     professionDetail: 'Primary School Teacher',
     dateOfJoining: '2023-07-08',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Storytelling and value-based discourse approved.',
+    satsangPoint: 'Railway Colony Point',
+    subCenter: 'Saloda Mod',
     centre: 'Gangapur City Main',
     area: 'Gangapur City',
     sewa: 'BSK',
@@ -2227,15 +2385,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'BSK',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2023/219',
+        dateOfApproval: '2023-07-21',
         fromDate: '2023-08-01',
         tillDate: '2025-07-31',
-        remarks: 'Appointed for 2 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 2 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 53,
-    iNo: 'BSK-208',
+    idNo: 'BSK-208',
     beasId: 'B-17041',
     name: 'Gaurav Sachdeva',
     gender: 'Male',
@@ -2255,8 +2414,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Pharmacist',
     professionDetail: 'Pharmacy Store Owner',
     dateOfJoining: '2022-09-14',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Morning batch assigned.',
+    satsangPoint: 'Sector 6 Point',
+    subCenter: 'Bhatner',
     centre: 'Hanumangarh Town',
     area: 'Hanumangarh',
     sewa: 'BSK',
@@ -2269,15 +2430,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'BSK',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2022/614',
+        dateOfApproval: '2022-09-19',
         fromDate: '2022-10-01',
         tillDate: '2027-09-30',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 54,
-    iNo: 'BSK-209',
+    idNo: 'BSK-209',
     beasId: 'B-18290',
     name: 'Tanvi Madan',
     gender: 'Female',
@@ -2296,8 +2458,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Counselor',
     professionDetail: 'Adolescent Guidance',
     dateOfJoining: '2023-02-28',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Co-speaker role assigned.',
+    satsangPoint: 'Prithvi Vilas Point',
+    subCenter: 'Mama Bhanja',
     centre: 'Jhalawar City',
     area: 'Jhalawar-I',
     sewa: 'BSK',
@@ -2310,15 +2474,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'BSK',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2023/341',
+        dateOfApproval: '2023-02-20',
         fromDate: '2023-03-01',
         tillDate: '2025-02-28',
-        remarks: 'Appointed for 2 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 2 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 55,
-    iNo: 'BSK-210',
+    idNo: 'BSK-210',
     beasId: 'B-19041',
     name: 'Navjot Singh Chawla',
     gender: 'Male',
@@ -2338,8 +2503,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Govt. Electrical Inspectorate',
     professionDetail: 'Assistant Engineer',
     dateOfJoining: '2021-12-10',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Schedule verified.',
+    satsangPoint: 'Mandawa Road Point',
+    subCenter: 'Khetri Mod',
     centre: 'Jhunjhunu Town',
     area: 'Jhunjhunu',
     sewa: 'BSK',
@@ -2352,15 +2519,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'BSK',
         status: 'Extension',
         letterId: 'SCI/RAJ/2023/519',
+        dateOfApproval: '2023-12-18',
         fromDate: '2024-01-01',
         tillDate: '2025-12-31',
-        remarks: 'Extension for 2 Years'
-      }
-    ]
+        remarks: 'Extension for 2 Years',
+      },
+    ],
   },
   {
     srNo: 56,
-    iNo: 'BSK-211',
+    idNo: 'BSK-211',
     beasId: 'B-20194',
     name: 'Bhavna Kakar',
     gender: 'Female',
@@ -2380,8 +2548,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'School Teacher',
     professionDetail: 'Social Studies Teacher',
     dateOfJoining: '2022-04-03',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Quarterly review passed.',
+    satsangPoint: 'High Court Colony Point',
+    subCenter: 'Paota',
     centre: 'Jodhpur Main',
     area: 'Jodhpur',
     sewa: 'BSK',
@@ -2394,15 +2564,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'BSK',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2022/190',
+        dateOfApproval: '2022-04-20',
         fromDate: '2022-05-01',
         tillDate: '2027-04-30',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 57,
-    iNo: 'BSK-212',
+    idNo: 'BSK-212',
     beasId: 'B-21092',
     name: 'Tarun Preet Singh',
     gender: 'Male',
@@ -2422,8 +2593,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Education Tech',
     professionDetail: 'E-Learning Instructional Designer',
     dateOfJoining: '2023-04-18',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Children batch confirmed.',
+    satsangPoint: 'Dadabari Point',
+    subCenter: 'Gumanpura',
     centre: 'Kota Main',
     area: 'Kota',
     sewa: 'BSK',
@@ -2436,15 +2609,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'BSK',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2023/194',
+        dateOfApproval: '2023-04-19',
         fromDate: '2023-05-01',
         tillDate: '2025-04-30',
-        remarks: 'Appointed for 2 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 2 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 58,
-    iNo: 'BSK-213',
+    idNo: 'BSK-213',
     beasId: 'B-22910',
     name: 'Megha Gulati',
     gender: 'Female',
@@ -2464,8 +2638,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Freelance Educator',
     professionDetail: 'Accountancy Tutor',
     dateOfJoining: '2022-10-25',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Interactive storytelling duty assigned.',
+    satsangPoint: 'Bajaj Road Point',
+    subCenter: 'Station Area',
     centre: 'Sikar Main',
     area: 'Sikar',
     sewa: 'BSK',
@@ -2478,15 +2654,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'BSK',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2022/491',
+        dateOfApproval: '2022-10-20',
         fromDate: '2022-11-01',
         tillDate: '2027-10-31',
-        remarks: 'Appointed for 5 Years by SCI'
-      }
-    ]
+        remarks: 'Appointed for 5 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 59,
-    iNo: 'BSK-214',
+    idNo: 'BSK-214',
     beasId: 'B-23891',
     name: 'Sanjay Malik',
     gender: 'Male',
@@ -2506,8 +2683,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Trading',
     professionDetail: 'Agricultural Equipment Dealer',
     dateOfJoining: '2021-08-16',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Annual assessment complete.',
+    satsangPoint: 'Indira Circle Point',
+    subCenter: 'Old Mandi',
     centre: 'Suratgarh Main',
     area: 'Suratgarh',
     sewa: 'BSK',
@@ -2520,15 +2699,16 @@ export const mockSewadars: Sewadar[] = [
         designation: 'BSK',
         status: 'Extension',
         letterId: 'SCI/RAJ/2023/410',
+        dateOfApproval: '2023-08-19',
         fromDate: '2023-09-01',
         tillDate: '2025-08-31',
-        remarks: 'Extension for 2 Years by SCI'
-      }
-    ]
+        remarks: 'Extension for 2 Years by SCI',
+      },
+    ],
   },
   {
     srNo: 60,
-    iNo: 'BSK-215',
+    idNo: 'BSK-215',
     beasId: 'B-24901',
     name: 'Anureet Kaur Sethi',
     gender: 'Female',
@@ -2548,8 +2728,10 @@ export const mockSewadars: Sewadar[] = [
     profession: 'Educationist',
     professionDetail: 'Senior English Educator',
     dateOfJoining: '2023-05-20',
-    exitDate: '-',
+    retirementDate: '-',
     remarks: 'Inducted as permanent Baal Satsang Karta at Jhotwara.',
+    satsangPoint: 'Govind Nagar Point',
+    subCenter: 'Niwaru Road',
     centre: 'Jhotwara',
     area: 'Jaipur',
     sewa: 'BSK',
@@ -2562,13 +2744,22 @@ export const mockSewadars: Sewadar[] = [
         designation: 'BSK',
         status: 'Appointed',
         letterId: 'SCI/RAJ/2023/110',
+        dateOfApproval: '2023-05-22',
         fromDate: '2023-06-01',
         tillDate: '2025-05-31',
-        remarks: 'Appointed for 2 Years by SCI'
-      }
-    ]
-  }
+        remarks: 'Appointed for 2 Years by SCI',
+      },
+    ],
+  },
 ];
+
+// Helper to get the latest Date of Approval from the first row of history
+export function getLatestApprovalDate(sewadar: Sewadar): string {
+  if (sewadar.history && sewadar.history.length > 0 && sewadar.history[0].dateOfApproval) {
+    return sewadar.history[0].dateOfApproval;
+  }
+  return sewadar.dateOfJoining || '-';
+}
 
 // Helper functions for runtime persistence in memory
 export function addNewSewadar(newEntry: Omit<Sewadar, 'srNo'>): Sewadar {
@@ -2581,6 +2772,15 @@ export function addNewSewadar(newEntry: Omit<Sewadar, 'srNo'>): Sewadar {
   return createdRecord;
 }
 
+export function updateSewadar(srNo: number, updatedFields: Partial<Sewadar>): boolean {
+  const index = mockSewadars.findIndex((s) => s.srNo === srNo);
+  if (index !== -1) {
+    mockSewadars[index] = { ...mockSewadars[index], ...updatedFields };
+    return true;
+  }
+  return false;
+}
+
 export function updateSewadarRecord(updatedRecord: Sewadar): boolean {
   const index = mockSewadars.findIndex((s) => s.srNo === updatedRecord.srNo);
   if (index !== -1) {
@@ -2590,6 +2790,47 @@ export function updateSewadarRecord(updatedRecord: Sewadar): boolean {
   return false;
 }
 
+export function addHistoryLog(  
+  srNo: number,
+  logData: {
+    centre: string;
+    area: string;
+    designation: SewaRole;
+    status: HistoryRecord['status'];
+    letterId: string;
+    dateOfApproval: string;
+    fromDate: string;
+    tillDate: string;
+    remarks: string;
+  }
+): boolean {
+  const target = mockSewadars.find((s) => s.srNo === srNo);
+  if (!target) return false;
+
+  const newRecord: HistoryRecord = {
+    id: `h-${srNo}-${Date.now()}`,
+    ...logData,
+  };
+
+  target.history.unshift(newRecord);
+  return true;
+}
+
+export function updateHistoryLog(
+  srNo: number,
+  historyId: string,
+  updatedFields: Partial<HistoryRecord>
+): boolean {
+  const target = mockSewadars.find((s) => s.srNo === srNo);
+  if (!target) return false;
+
+  const hIndex = target.history.findIndex((h) => h.id === historyId);
+  if (hIndex === -1) return false;
+
+  target.history[hIndex] = { ...target.history[hIndex], ...updatedFields };
+  return true;
+}
+
 export function deleteHistoryLog(sewadarSrNo: number, historyId: string): boolean {
   const member = mockSewadars.find((s) => s.srNo === sewadarSrNo);
   if (member) {
@@ -2597,4 +2838,21 @@ export function deleteHistoryLog(sewadarSrNo: number, historyId: string): boolea
     return true;
   }
   return false;
+}
+
+export function addBulkSewadars(newEntries: Omit<Sewadar, 'srNo'>[]): number {
+  let nextSrNo =
+    mockSewadars.length > 0 ? Math.max(...mockSewadars.map((s) => s.srNo)) + 1 : 1;
+
+  // Insert in reverse order so the first row in Excel appears at the top of the table
+  const recordsToInsert: Sewadar[] = newEntries.map((entry) => {
+    const record: Sewadar = {
+      srNo: nextSrNo++,
+      ...entry,
+    };
+    return record;
+  });
+
+  mockSewadars.unshift(...recordsToInsert.reverse());
+  return recordsToInsert.length;
 }

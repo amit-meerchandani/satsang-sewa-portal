@@ -1,732 +1,852 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import Image from 'next/image';
-import { Sewadar, HistoryRecord } from '@/lib/types';
-import { updateSewadarRecord, deleteHistoryLog } from '@/data/mockSewadars';
-import EditSewadarModal from '@/components/dashboard/EditSewadarModal';
-import { 
-  Plus, 
-  Minus, 
-  History, 
-  ChevronLeft, 
-  ChevronRight, 
-  Edit2, 
-  Trash2, 
-  User, 
-  BookOpen, 
-  PlusCircle, 
-  X, 
-  Check 
+import React, { useState } from 'react';
+import { Sewadar, SewaRole, HistoryRecord } from '@/lib/types';
+import {
+  addHistoryLog,
+  updateHistoryLog,
+  deleteHistoryLog,
+  updateSewadarRecord,
+  getLatestApprovalDate,
+} from '@/data/mockSewadars';
+import EditSewadarModal from './EditSewadarModal';
+import {
+  Plus,
+  Minus,
+  Edit3,
+  PlusCircle,
+  History,
+  UserCheck,
+  Trash2,
+  Check,
+  X,
+  User,
 } from 'lucide-react';
 
 interface SewadarTableProps {
   data: Sewadar[];
-  onDataRefresh?: () => void;
+  onDataRefresh: () => void;
 }
 
 export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps) {
-  const [expandedRows, setExpandedRows] = useState<Record<number, boolean>>({});
-  
-  // Pagination State
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-
-  // Edit Sewadar Modal State
+  const [expandedSrNos, setExpandedSrNos] = useState<number[]>(data.length > 0 ? [data[0].srNo] : []);
   const [editingSewadar, setEditingSewadar] = useState<Sewadar | null>(null);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
-  // Inline History Editing States
+  // Add New History Log State
+  const [addingHistorySrNo, setAddingHistorySrNo] = useState<number | null>(null);
+  const [newLogCentre, setNewLogCentre] = useState('');
+  const [newLogArea, setNewLogArea] = useState('');
+  const [newLogDesignation, setNewLogDesignation] = useState<SewaRole>('SK');
+  const [newLogStatus, setNewLogStatus] = useState<HistoryRecord['status']>('Extension');
+  const [newLogLetterId, setNewLogLetterId] = useState('');
+  const [newLogApprovalDate, setNewLogApprovalDate] = useState('');
+  const [newLogFromDate, setNewLogFromDate] = useState('');
+  const [newLogTillDate, setNewLogTillDate] = useState('');
+  const [newLogRemarks, setNewLogRemarks] = useState('');
+
+  // Inline Edit History Log State
   const [editingHistoryId, setEditingHistoryId] = useState<string | null>(null);
-  const [activeHistoryForm, setActiveHistoryForm] = useState<HistoryRecord | null>(null);
+  const [editLogCentre, setEditLogCentre] = useState('');
+  const [editLogArea, setEditLogArea] = useState('');
+  const [editLogDesignation, setEditLogDesignation] = useState<SewaRole>('SK');
+  const [editLogStatus, setEditLogStatus] = useState<HistoryRecord['status']>('Appointed');
+  const [editLogLetterId, setEditLogLetterId] = useState('');
+  const [editLogApprovalDate, setEditLogApprovalDate] = useState('');
+  const [editLogFromDate, setEditLogFromDate] = useState('');
+  const [editLogTillDate, setEditLogTillDate] = useState('');
+  const [editLogRemarks, setEditLogRemarks] = useState('');
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [data.length]);
-
-  const toggleRow = (srNo: number) => {
-    setExpandedRows((prev) => ({
-      ...prev,
-      [srNo]: !prev[srNo],
-    }));
+  const toggleExpand = (srNo: number) => {
+    setExpandedSrNos((prev) =>
+      prev.includes(srNo) ? prev.filter((id) => id !== srNo) : [...prev, srNo]
+    );
   };
 
-  const handleEditClick = (item: Sewadar) => {
-    setEditingSewadar(item);
-    setIsEditModalOpen(true);
+  const openAddHistoryForm = (sewadar: Sewadar) => {
+    setAddingHistorySrNo(sewadar.srNo);
+    setEditingHistoryId(null);
+    setNewLogCentre(sewadar.centre);
+    setNewLogArea(sewadar.area);
+    setNewLogDesignation(sewadar.sewa);
+    setNewLogStatus('Extension');
+    setNewLogLetterId('');
+    const today = new Date().toISOString().split('T')[0];
+    setNewLogApprovalDate(today);
+    setNewLogFromDate(today);
+    setNewLogTillDate('');
+    setNewLogRemarks('Extension for 5 Years by SCI');
   };
 
-  const handleSaveEdit = (updated: Sewadar) => {
-    updateSewadarRecord(updated);
-    if (onDataRefresh) onDataRefresh();
+  const handleSaveNewHistoryLog = (srNo: number) => {
+    if (!newLogCentre.trim() || !newLogFromDate) return;
+
+    addHistoryLog(srNo, {
+      centre: newLogCentre.trim(),
+      area: newLogArea.trim(),
+      designation: newLogDesignation,
+      status: newLogStatus,
+      letterId: newLogLetterId.trim() || 'N/A',
+      dateOfApproval: newLogApprovalDate || newLogFromDate,
+      fromDate: newLogFromDate,
+      tillDate: newLogTillDate || '-',
+      remarks: newLogRemarks.trim() || 'No remarks',
+    });
+
+    setAddingHistorySrNo(null);
+    onDataRefresh();
+  };
+
+  const startEditHistory = (record: HistoryRecord) => {
+    setEditingHistoryId(record.id);
+    setAddingHistorySrNo(null);
+    setEditLogCentre(record.centre);
+    setEditLogArea(record.area);
+    setEditLogDesignation(record.designation);
+    setEditLogStatus(record.status);
+    setEditLogLetterId(record.letterId);
+    setEditLogApprovalDate(record.dateOfApproval || record.fromDate);
+    setEditLogFromDate(record.fromDate);
+    setEditLogTillDate(record.tillDate);
+    setEditLogRemarks(record.remarks);
+  };
+
+  const handleSaveEditHistory = (srNo: number, historyId: string) => {
+    updateHistoryLog(srNo, historyId, {
+      centre: editLogCentre.trim(),
+      area: editLogArea.trim(),
+      designation: editLogDesignation,
+      status: editLogStatus,
+      letterId: editLogLetterId.trim(),
+      dateOfApproval: editLogApprovalDate,
+      fromDate: editLogFromDate,
+      tillDate: editLogTillDate,
+      remarks: editLogRemarks.trim(),
+    });
+    setEditingHistoryId(null);
+    onDataRefresh();
   };
 
   const handleDeleteHistory = (srNo: number, historyId: string) => {
-    if (confirm('Are you sure you want to delete this history log?')) {
-      deleteHistoryLog(srNo, historyId);
-      if (onDataRefresh) onDataRefresh();
+    deleteHistoryLog(srNo, historyId);
+    onDataRefresh();
+  };
+
+  const getStatusBadgeStyle = (status: HistoryRecord['status']) => {
+    switch (status) {
+      case 'Extension':
+        return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+      case 'Appointed':
+        return 'bg-blue-50 text-blue-800 border-blue-200';
+      case 'Completed':
+        return 'bg-slate-100 text-slate-700 border-slate-300';
+      case 'Under Review':
+        return 'bg-amber-50 text-amber-800 border-amber-200';
+      default:
+        return 'bg-gray-100 text-gray-800 border-gray-300';
     }
   };
 
-  const startEditHistory = (h: HistoryRecord) => {
-    setEditingHistoryId(h.id);
-    setActiveHistoryForm({ ...h });
-  };
-
-  const cancelEditHistory = () => {
-    setEditingHistoryId(null);
-    setActiveHistoryForm(null);
-  };
-
-  const saveEditedHistory = (srNo: number) => {
-    if (!activeHistoryForm) return;
-    const member = data.find((s) => s.srNo === srNo);
-    if (member) {
-      member.history = member.history.map((h) => 
-        h.id === activeHistoryForm.id ? { ...activeHistoryForm } : h
-      );
-      updateSewadarRecord(member);
-      setEditingHistoryId(null);
-      setActiveHistoryForm(null);
-      if (onDataRefresh) onDataRefresh();
-    }
-  };
-
-  const handleAddQuickHistory = (srNo: number) => {
-    const member = data.find((s) => s.srNo === srNo);
-    if (!member) return;
-    const newEntry: HistoryRecord = {
-      id: `h-${Date.now()}`,
-      centre: member.centre,
-      area: member.area,
-      designation: member.sewa,
-      status: 'Extension',
-      letterId: `SCI/RAJ/${new Date().getFullYear()}/001`,
-      fromDate: new Date().toISOString().split('T')[0],
-      tillDate: new Date(new Date().setFullYear(new Date().getFullYear() + 5)).toISOString().split('T')[0],
-      remarks: 'Extension for 5 Years',
-    };
-    member.history = [newEntry, ...member.history];
-    updateSewadarRecord(member);
-    if (onDataRefresh) onDataRefresh();
-  };
-
-  // Pagination Calculations
-  const totalItems = data.length;
-  const totalPages = Math.ceil(totalItems / pageSize) || 1;
-  const startIndex = (currentPage - 1) * pageSize;
-  const endIndex = Math.min(startIndex + pageSize, totalItems);
-  const currentRecords = data.slice(startIndex, endIndex);
+  if (data.length === 0) {
+    return (
+      <div className="bg-white border border-[#D1D5DB] rounded p-12 text-center shadow-xs">
+        <p className="text-sm font-semibold text-[#1F2937]">No matching sewadar records found</p>
+        <p className="text-xs text-[#6B7280] mt-1">
+          Try clearing your search filters or adding a new record.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <>
-      <div className="bg-white border border-[#D1D5DB] rounded shadow-xs overflow-hidden">
-        <div className="overflow-x-auto -webkit-overflow-scrolling-touch">
-          <table className="w-full text-left border-collapse text-sm min-w-[760px]">
-            {/* Main Table Header */}
-            <thead>
-              <tr className="bg-[#ECECEC] border-b border-[#D1D5DB] text-[#1F2937] text-xs font-bold uppercase tracking-wider">
-                <th className="py-3 px-3 w-12 text-center"></th>
-                <th className="py-3 px-4">SR NO.</th>
-                <th className="py-3 px-4">I NO.</th>
-                <th className="py-3 px-4">NAME</th>
-                <th className="py-3 px-4">CENTRE</th>
-                <th className="py-3 px-4">AREA</th>
-                <th className="py-3 px-4">SEWA</th>
-                <th className="py-3 px-4">DATE OF JOINING</th>
-                <th className="py-3 px-4 text-center w-20">ACTIONS</th>
-              </tr>
-            </thead>
+      <div className="bg-white border border-[#D1D5DB] rounded shadow-xs overflow-x-auto">
+        <table className="w-full text-left border-collapse min-w-[960px]">
+          <thead>
+            <tr className="bg-[#ECECEC] border-b border-[#D1D5DB] text-[#1F2937] text-[11px] font-bold uppercase tracking-wider">
+              <th className="py-3 px-2.5 w-12 text-center"></th>
+              <th className="py-3 px-2.5 w-16">SR NO.</th>
+              <th className="py-3 px-2.5 w-28">ID NO.</th>
+              <th className="py-3 px-2.5">NAME</th>
+              <th className="py-3 px-2.5">SATSANG POINT</th>
+              <th className="py-3 px-2.5">SUB CENTER</th>
+              <th className="py-3 px-2.5">CENTRE</th>
+              <th className="py-3 px-2.5">AREA</th>
+              <th className="py-3 px-2.5 w-20 text-center">SEWA</th>
+              <th className="py-3 px-2.5 w-36">DATE OF APPROVAL</th>
+              <th className="py-3 px-2.5 w-20 text-center">ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#E5E7EB] text-xs text-[#1F2937]">
+            {data.map((sewadar) => {
+              const isExpanded = expandedSrNos.includes(sewadar.srNo);
+              const isAddingHistory = addingHistorySrNo === sewadar.srNo;
+              const latestApprovalDate = getLatestApprovalDate(sewadar);
 
-            {/* Table Body */}
-            <tbody className="divide-y divide-[#E5E7EB]">
-              {totalItems === 0 ? (
-                <tr>
-                  <td colSpan={9} className="py-10 text-center text-[#4B5563] text-sm">
-                    No records match the selected criteria.
-                  </td>
-                </tr>
-              ) : (
-                currentRecords.map((item) => {
-                  const isExpanded = !!expandedRows[item.srNo];
-
-                  return (
-                    <React.Fragment key={item.srNo}>
-                      {/* Main Data Row */}
-                      <tr
-                        className={`transition-colors ${
-                          isExpanded ? 'bg-[#F8EBEB]/40' : 'hover:bg-[#F9FAFB]'
+              return (
+                <React.Fragment key={sewadar.srNo}>
+                  {/* Main Sewadar Row */}
+                  <tr
+                    className={`transition-colors hover:bg-[#F9FAFB] ${
+                      isExpanded ? 'bg-[#F8EBEB]/40' : 'bg-white'
+                    }`}
+                  >
+                    <td className="py-3 px-2.5 text-center">
+                      <button
+                        onClick={() => toggleExpand(sewadar.srNo)}
+                        aria-label={isExpanded ? 'Collapse details' : 'Expand details'}
+                        className={`w-6 h-6 inline-flex items-center justify-center rounded border transition-colors ${
+                          isExpanded
+                            ? 'bg-[#7A1315] text-white border-[#7A1315]'
+                            : 'bg-white text-[#4B5563] border-[#D1D5DB] hover:border-[#7A1315] hover:text-[#7A1315]'
                         }`}
                       >
-                        <td className="py-3 px-3 text-center">
-                          <button
-                            onClick={() => toggleRow(item.srNo)}
-                            aria-label="Toggle details & history"
-                            className={`w-6 h-6 rounded flex items-center justify-center border transition-all ${
-                              isExpanded
-                                ? 'bg-[#7A1315] text-white border-[#7A1315]'
-                                : 'bg-white text-[#4B5563] border-[#D1D5DB] hover:border-[#7A1315] hover:text-[#7A1315]'
-                            }`}
-                          >
-                            {isExpanded ? <Minus size={13} /> : <Plus size={13} />}
-                          </button>
-                        </td>
+                        {isExpanded ? <Minus size={13} /> : <Plus size={13} />}
+                      </button>
+                    </td>
 
-                        <td className="py-3 px-4 font-semibold text-[#1F2937]">{item.srNo}</td>
-                        <td className="py-3 px-4 font-bold text-[#7A1315]">{item.iNo}</td>
-                        <td className="py-3 px-4 font-bold text-[#111827]">{item.name}</td>
-                        <td className="py-3 px-4 text-[#374151] font-medium">{item.centre}</td>
-                        <td className="py-3 px-4 text-[#374151] font-medium">{item.area}</td>
-                        <td className="py-3 px-4">
-                          <span className="px-2.5 py-1 text-xs font-bold rounded bg-[#F8EBEB] text-[#7A1315] border border-[#7A1315]/20">
-                            {item.sewa}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-[#374151] font-medium">{item.dateOfJoining}</td>
+                    <td className="py-3 px-2.5 font-medium text-[#4B5563]">{sewadar.srNo}</td>
+                    <td className="py-3 px-2.5 font-bold text-[#7A1315]">{sewadar.idNo}</td>
+                    <td className="py-3 px-2.5 font-bold text-[#111827]">{sewadar.name}</td>
+                    <td className="py-3 px-2.5 text-[#374151]">{sewadar.satsangPoint || '-'}</td>
+                    <td className="py-3 px-2.5 text-[#374151]">{sewadar.subCenter || '-'}</td>
+                    <td className="py-3 px-2.5 font-medium text-[#374151]">{sewadar.centre}</td>
+                    <td className="py-3 px-2.5 text-[#374151]">{sewadar.area}</td>
+                    <td className="py-3 px-2.5 text-center">
+                      <span className="inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-[#F8EBEB] text-[#7A1315] border border-[#7A1315]/25">
+                        {sewadar.sewa}
+                      </span>
+                    </td>
+                    <td className="py-3 px-2.5 font-semibold text-[#1F2937]">
+                      {latestApprovalDate}
+                    </td>
+                    <td className="py-3 px-2.5 text-center">
+                      <button
+                        onClick={() => setEditingSewadar(sewadar)}
+                        title="Edit Sewadar Details"
+                        className="p-1.5 rounded text-[#4B5563] hover:text-[#7A1315] hover:bg-[#F8EBEB] transition-colors"
+                      >
+                        <Edit3 size={15} />
+                      </button>
+                    </td>
+                  </tr>
 
-                        <td className="py-3 px-4 text-center">
-                          <button
-                            onClick={() => handleEditClick(item)}
-                            title="Edit this record"
-                            className="p-1.5 rounded text-[#4B5563] hover:text-[#7A1315] hover:bg-[#F8EBEB] border border-transparent hover:border-[#7A1315]/30 transition-colors"
-                          >
-                            <Edit2 size={15} />
-                          </button>
-                        </td>
-                      </tr>
+                  {/* Expanded Accordion Section */}
+                  {isExpanded && (
+                    <tr className="bg-[#F6F6F6]">
+                      <td colSpan={11} className="p-2.5 sm:p-5 border-b border-[#D1D5DB]">
+                        <div className="space-y-4">
+                          {/* TOP SECTION: 75% Personal Details (with Photo) & 25% Sewa Details */}
+                          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                            {/* LEFT 75% (9/12 columns): Personal & Contact Details */}
+                            <div className="lg:col-span-9 bg-white border border-[#D1D5DB] rounded-lg p-3.5 sm:p-5 shadow-2xs flex flex-col">
+                              <div className="flex items-center gap-2 pb-3 mb-4 border-b border-[#E5E7EB]">
+                                <UserCheck size={16} className="text-[#7A1315] flex-shrink-0" />
+                                <h4 className="text-xs font-bold uppercase tracking-wider text-[#7A1315] leading-snug">
+                                  Personal & Contact Dossier — {sewadar.name} ({sewadar.beasId || 'No Beas ID'})
+                                </h4>
+                              </div>
 
-                      {/* ========================================================= */}
-                      {/* ACCORDION EXPANSION: High-Contrast Key-Value Dossier Card */}
-                      {/* ========================================================= */}
-                      {isExpanded && (
-                        <tr className="bg-[#F8EBEB]/20">
-                          <td colSpan={9} className="p-4 sm:p-6 pl-4 sm:pl-12">
-                            <div className="space-y-5">
-                              {/* --- Upper Layout: 75% Left Card & 25% Right Card --- */}
-                              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                                {/* LEFT CARD (75% / lg:col-span-9) */}
-                                <div className="lg:col-span-9 bg-white border border-[#D1D5DB] rounded-lg p-5 shadow-xs">
-                                  {/* Section Header */}
-                                  <div className="flex items-center gap-2 pb-3 mb-4 border-b border-[#E5E7EB] text-[#7A1315]">
-                                    <User size={18} />
-                                    <h4 className="text-xs font-extrabold uppercase tracking-widest text-[#7A1315]">
-                                      Personal & Contact Dossier
-                                    </h4>
-                                    <span className="text-xs font-bold text-[#4B5563]">
-                                      &mdash; {item.name} ({item.beasId || 'No Beas ID'})
-                                    </span>
-                                  </div>
-
-                                  <div className="flex flex-col sm:flex-row items-start gap-5">
-                                    {/* SEWADAR PHOTOGRAPH / PLACEHOLDER FRAME */}
-                                    <div className="flex flex-col items-center flex-shrink-0 self-center sm:self-start">
-                                      <div className="w-28 h-36 sm:w-32 sm:h-40 rounded-lg border-2 border-dashed border-[#7A1315]/40 bg-[#FAFAFA] shadow-xs relative overflow-hidden flex flex-col items-center justify-center group transition-colors hover:border-[#7A1315]">
-                                        {item.photoUrl ? (
-                                          <Image
-                                            src={item.photoUrl}
-                                            alt={item.name}
-                                            fill
-                                            className="object-cover"
-                                          />
-                                        ) : (
-                                          <div className="flex flex-col items-center justify-center p-3 text-center select-none">
-                                            <div className="w-12 h-12 rounded-full bg-[#F8EBEB] border border-[#7A1315]/20 flex items-center justify-center text-[#7A1315] mb-2 shadow-2xs">
-                                              <User size={24} className="text-[#7A1315]" />
-                                            </div>
-                                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A1315]">
-                                              Photo
-                                            </span>
-                                            <span className="text-[9px] text-[#6B7280] font-medium mt-0.5">
-                                              Not Uploaded
-                                            </span>
-                                          </div>
-                                        )}
+                              <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 items-start">
+                                {/* Compact Photo Box: Left-aligned on mobile, compact top-aligned box on desktop */}
+                                <div className="flex-shrink-0 flex flex-row sm:flex-col items-center justify-start sm:justify-center gap-4 sm:gap-0 w-full sm:w-36 bg-[#F9FAFB] border-2 border-dashed border-[#D1D5DB] rounded-lg p-3 text-left sm:text-center">
+                                  {sewadar.photoUrl ? (
+                                    <img
+                                      src={sewadar.photoUrl}
+                                      alt={sewadar.name}
+                                      className="w-20 h-24 sm:w-24 sm:h-28 object-cover rounded border border-[#D1D5DB] flex-shrink-0"
+                                    />
+                                  ) : (
+                                    <div className="w-20 h-24 sm:w-24 sm:h-28 rounded bg-[#EFEFEF] border border-[#E5E7EB] flex flex-col items-center justify-center text-[#6B7280] flex-shrink-0">
+                                      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[#D1D5DB] flex items-center justify-center mb-1 sm:mb-1.5 text-[#7A1315]">
+                                        <User size={18} />
                                       </div>
-                                      <span className="mt-2 text-[11px] font-bold text-[#7A1315] bg-[#F8EBEB] px-2.5 py-0.5 rounded-full border border-[#7A1315]/20 font-mono shadow-2xs">
-                                        {item.iNo}
+                                      <span className="text-[10px] font-bold uppercase tracking-wide text-[#4B5563]">
+                                        Photo
+                                      </span>
+                                      <span className="text-[9px] text-[#6B7280] mt-0.5">
+                                        Not Uploaded
                                       </span>
                                     </div>
+                                  )}
 
-                                    {/* STRUCTURED KEY-VALUE GRID WITH SHARP DISTINCTION */}
-                                    <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 w-full">
-                                      {/* Name & Beas ID */}
-                                      <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-md p-2.5">
-                                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] mb-1">
-                                          Name & Beas ID
-                                        </div>
-                                        <div className="text-xs font-bold text-[#0F172A] leading-tight">
-                                          {item.name}
-                                          <span className="ml-1 text-[#7A1315] font-extrabold font-mono">
-                                            ({item.beasId})
-                                          </span>
-                                        </div>
-                                      </div>
-
-                                      {/* Gender */}
-                                      <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-md p-2.5">
-                                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] mb-1">
-                                          Gender
-                                        </div>
-                                        <div className="text-xs font-semibold text-[#0F172A]">
-                                          {item.gender}
-                                        </div>
-                                      </div>
-
-                                      {/* DOB & Age */}
-                                      <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-md p-2.5">
-                                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] mb-1">
-                                          DOB & Age
-                                        </div>
-                                        <div className="text-xs font-semibold text-[#0F172A]">
-                                          {item.dob} <span className="text-[#64748B] font-bold">({item.age} yrs)</span>
-                                        </div>
-                                      </div>
-
-                                      {/* Father Name */}
-                                      <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-md p-2.5">
-                                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] mb-1">
-                                          Father Name
-                                        </div>
-                                        <div className="text-xs font-semibold text-[#0F172A] truncate" title={item.fatherName}>
-                                          {item.fatherName}
-                                        </div>
-                                      </div>
-
-                                      {/* Mother Name */}
-                                      <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-md p-2.5">
-                                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] mb-1">
-                                          Mother Name
-                                        </div>
-                                        <div className="text-xs font-semibold text-[#0F172A] truncate" title={item.motherName}>
-                                          {item.motherName}
-                                        </div>
-                                      </div>
-
-                                      {/* Marital Status & Spouse */}
-                                      <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-md p-2.5">
-                                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] mb-1">
-                                          Marital Status & Spouse
-                                        </div>
-                                        <div className="text-xs font-semibold text-[#0F172A]">
-                                          {item.marriageStatus} {item.spouseName ? `(${item.spouseName})` : ''}
-                                        </div>
-                                      </div>
-
-                                      {/* Aadhar Number */}
-                                      <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-md p-2.5">
-                                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] mb-1">
-                                          Aadhar Number
-                                        </div>
-                                        <div className="text-xs font-bold text-[#0F172A] font-mono tracking-wider">
-                                          {item.aadharNumber}
-                                        </div>
-                                      </div>
-
-                                      {/* Phone Number */}
-                                      <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-md p-2.5">
-                                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] mb-1">
-                                          Phone Number
-                                        </div>
-                                        <div className="text-xs font-bold text-[#0F172A] font-mono">
-                                          {item.phone}
-                                        </div>
-                                      </div>
-
-                                      {/* Email */}
-                                      <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-md p-2.5">
-                                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] mb-1">
-                                          Email Address
-                                        </div>
-                                        <div className="text-xs font-semibold text-[#0F172A] truncate" title={item.email}>
-                                          {item.email}
-                                        </div>
-                                      </div>
-
-                                      {/* Full Residential Address */}
-                                      <div className="sm:col-span-2 md:col-span-3 bg-[#F9FAFB] border border-[#E5E7EB] rounded-md p-2.5">
-                                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] mb-1">
-                                          Residential Address
-                                        </div>
-                                        <div className="text-xs font-medium text-[#0F172A] leading-relaxed">
-                                          {item.address}
-                                        </div>
-                                      </div>
-                                    </div>
+                                  <div className="flex flex-col items-start sm:items-center">
+                                    <span className="sm:mt-2.5 text-[10px] font-bold text-[#7A1315] bg-[#F8EBEB] px-2.5 py-0.5 rounded border border-[#7A1315]/20">
+                                      {sewadar.idNo}
+                                    </span>
+                                    <span className="sm:hidden text-xs font-bold text-[#111827] mt-1.5">
+                                      {sewadar.name}
+                                    </span>
+                                    <span className="sm:hidden text-[11px] text-[#6B7280] mt-0.5">
+                                      {sewadar.centre}, {sewadar.area}
+                                    </span>
                                   </div>
                                 </div>
 
-                                {/* RIGHT CARD (25% / lg:col-span-3) */}
-                                <div className="lg:col-span-3 bg-white border border-[#D1D5DB] rounded-lg p-5 shadow-xs flex flex-col justify-between">
-                                  <div>
-                                    <div className="flex items-center gap-2 pb-3 mb-4 border-b border-[#E5E7EB] text-[#7A1315]">
-                                      <BookOpen size={18} />
-                                      <h4 className="text-xs font-extrabold uppercase tracking-widest text-[#7A1315]">
-                                        Sewa & Status
-                                      </h4>
-                                    </div>
+                                {/* Tight 3x3 Details Grid */}
+                                <div className="w-full flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 text-xs">
+                                  <div className="p-2.5 rounded bg-[#FAFAFA] border border-[#E5E7EB]">
+                                    <span className="text-[10px] font-bold uppercase text-[#4B5563] block">
+                                      Name & Beas ID
+                                    </span>
+                                    <p className="font-bold text-[#111827] mt-1">
+                                      {sewadar.name}{' '}
+                                      <span className="text-[#7A1315] font-semibold">
+                                        ({sewadar.beasId || 'N/A'})
+                                      </span>
+                                    </p>
+                                  </div>
 
-                                    <div className="space-y-2.5">
-                                      <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-md p-2.5">
-                                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] mb-1">
-                                          Initiation Date
-                                        </div>
-                                        <div className="text-xs font-bold text-[#0F172A]">
-                                          {item.initiationDate}
-                                        </div>
-                                      </div>
+                                  <div className="p-2.5 rounded bg-[#FAFAFA] border border-[#E5E7EB]">
+                                    <span className="text-[10px] font-bold uppercase text-[#4B5563] block">
+                                      Gender
+                                    </span>
+                                    <p className="font-semibold text-[#111827] mt-1">
+                                      {sewadar.gender || '-'}
+                                    </p>
+                                  </div>
 
-                                      <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-md p-2.5 flex items-center justify-between">
-                                        <div>
-                                          <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] mb-0.5">
-                                            Current Status
-                                          </div>
-                                          <div className="text-xs font-semibold text-[#0F172A]">{item.status}</div>
-                                        </div>
-                                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                                          {item.status}
+                                  <div className="p-2.5 rounded bg-[#FAFAFA] border border-[#E5E7EB]">
+                                    <span className="text-[10px] font-bold uppercase text-[#4B5563] block">
+                                      DOB & Age
+                                    </span>
+                                    <p className="font-semibold text-[#111827] mt-1">
+                                      {sewadar.dob || '-'}{' '}
+                                      {sewadar.age ? (
+                                        <span className="text-[#4B5563] font-medium">
+                                          ({sewadar.age} yrs)
                                         </span>
-                                      </div>
+                                      ) : null}
+                                    </p>
+                                  </div>
 
-                                      <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-md p-2.5">
-                                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] mb-1">
-                                          Qualification
-                                        </div>
-                                        <div className="text-xs font-semibold text-[#0F172A]">
-                                          {item.qualification}
-                                        </div>
-                                      </div>
+                                  <div className="p-2.5 rounded bg-[#FAFAFA] border border-[#E5E7EB]">
+                                    <span className="text-[10px] font-bold uppercase text-[#4B5563] block">
+                                      Father Name
+                                    </span>
+                                    <p className="font-semibold text-[#111827] mt-1">
+                                      {sewadar.fatherName || '-'}
+                                    </p>
+                                  </div>
 
-                                      <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-md p-2.5">
-                                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] mb-1">
-                                          Profession
-                                        </div>
-                                        <div className="text-xs font-semibold text-[#0F172A]">
-                                          {item.profession}
-                                        </div>
-                                      </div>
+                                  <div className="p-2.5 rounded bg-[#FAFAFA] border border-[#E5E7EB]">
+                                    <span className="text-[10px] font-bold uppercase text-[#4B5563] block">
+                                      Mother Name
+                                    </span>
+                                    <p className="font-semibold text-[#111827] mt-1">
+                                      {sewadar.motherName || '-'}
+                                    </p>
+                                  </div>
 
-                                      <div className="grid grid-cols-2 gap-2">
-                                        <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-md p-2">
-                                          <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] mb-1">
-                                            Joining Date
-                                          </div>
-                                          <div className="text-xs font-bold text-[#0F172A]">
-                                            {item.dateOfJoining}
-                                          </div>
-                                        </div>
-                                        <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-md p-2">
-                                          <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] mb-1">
-                                            Exit Date
-                                          </div>
-                                          <div className="text-xs font-semibold text-[#64748B]">
-                                            {item.exitDate || '-'}
-                                          </div>
-                                        </div>
-                                      </div>
+                                  <div className="p-2.5 rounded bg-[#FAFAFA] border border-[#E5E7EB]">
+                                    <span className="text-[10px] font-bold uppercase text-[#4B5563] block">
+                                      Marital Status & Spouse
+                                    </span>
+                                    <p className="font-semibold text-[#111827] mt-1">
+                                      {sewadar.marriageStatus || '-'}
+                                      {sewadar.spouseName ? ` (${sewadar.spouseName})` : ''}
+                                    </p>
+                                  </div>
 
-                                      <div className="bg-[#F9FAFB] border border-[#E5E7EB] rounded-md p-2.5">
-                                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] mb-1">
-                                          Remarks
-                                        </div>
-                                        <p className="text-xs text-[#334155] italic leading-tight">
-                                          &ldquo;{item.remarks}&rdquo;
-                                        </p>
-                                      </div>
-                                    </div>
+                                  <div className="p-2.5 rounded bg-[#FAFAFA] border border-[#E5E7EB]">
+                                    <span className="text-[10px] font-bold uppercase text-[#4B5563] block">
+                                      Aadhar Number
+                                    </span>
+                                    <p className="font-mono font-semibold text-[#111827] mt-1">
+                                      {sewadar.aadharNumber || '-'}
+                                    </p>
+                                  </div>
+
+                                  <div className="p-2.5 rounded bg-[#FAFAFA] border border-[#E5E7EB]">
+                                    <span className="text-[10px] font-bold uppercase text-[#4B5563] block">
+                                      Phone Number
+                                    </span>
+                                    <p className="font-semibold text-[#111827] mt-1">
+                                      {sewadar.phone || '-'}
+                                    </p>
+                                  </div>
+
+                                  <div className="p-2.5 rounded bg-[#FAFAFA] border border-[#E5E7EB]">
+                                    <span className="text-[10px] font-bold uppercase text-[#4B5563] block">
+                                      Email Address
+                                    </span>
+                                    <p className="font-semibold text-[#111827] mt-1 break-all">
+                                      {sewadar.email || '-'}
+                                    </p>
+                                  </div>
+
+                                  <div className="sm:col-span-3 p-2.5 rounded bg-[#FAFAFA] border border-[#E5E7EB]">
+                                    <span className="text-[10px] font-bold uppercase text-[#4B5563] block">
+                                      Residential Address
+                                    </span>
+                                    <p className="font-semibold text-[#111827] mt-1">
+                                      {sewadar.address || '-'}
+                                    </p>
                                   </div>
                                 </div>
-                              </div>
-
-                              {/* --- LOWER SECTION: History Logs Table --- */}
-                              <div className="bg-white border border-[#D1D5DB] rounded-lg p-5 shadow-xs">
-                                <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#E5E7EB]">
-                                  <div className="flex items-center gap-2 text-[#7A1315]">
-                                    <History size={18} />
-                                    <h4 className="text-xs font-extrabold uppercase tracking-widest text-[#7A1315]">
-                                      History & Appointment Logs ({item.history?.length || 0})
-                                    </h4>
-                                  </div>
-                                  <button
-                                    onClick={() => handleAddQuickHistory(item.srNo)}
-                                    className="flex items-center gap-1.5 text-xs font-bold text-[#7A1315] hover:text-[#5a0c0e] bg-[#F8EBEB] hover:bg-[#ebdada] px-3 py-1.5 rounded transition-colors border border-[#7A1315]/20"
-                                  >
-                                    <PlusCircle size={15} />
-                                    <span>+ Add Appointment / Extension</span>
-                                  </button>
-                                </div>
-
-                                {item.history && item.history.length > 0 ? (
-                                  <div className="overflow-x-auto">
-                                    <table className="w-full text-left border-collapse text-sm min-w-[700px]">
-                                      <thead>
-                                        <tr className="bg-[#ECECEC] text-[#1F2937] border-b border-[#D1D5DB] text-xs font-bold uppercase">
-                                          <th className="py-2.5 px-3">Center</th>
-                                          <th className="py-2.5 px-3">Area</th>
-                                          <th className="py-2.5 px-3">Designation</th>
-                                          <th className="py-2.5 px-3">Status</th>
-                                          <th className="py-2.5 px-3">Letter ID</th>
-                                          <th className="py-2.5 px-3">From</th>
-                                          <th className="py-2.5 px-3">Till</th>
-                                          <th className="py-2.5 px-3">Remarks</th>
-                                          <th className="py-2.5 px-3 text-center w-24">Action</th>
-                                        </tr>
-                                      </thead>
-                                      <tbody className="divide-y divide-[#E5E7EB]">
-                                        {item.history.map((hist) => {
-                                          const isRowEditing = editingHistoryId === hist.id;
-
-                                          if (isRowEditing && activeHistoryForm) {
-                                            return (
-                                              <tr key={hist.id} className="bg-amber-50/70">
-                                                <td className="py-1.5 px-1.5">
-                                                  <input
-                                                    type="text"
-                                                    value={activeHistoryForm.centre}
-                                                    onChange={(e) => setActiveHistoryForm({ ...activeHistoryForm, centre: e.target.value })}
-                                                    className="w-full p-1.5 border rounded text-xs bg-white text-[#111827] font-medium"
-                                                  />
-                                                </td>
-                                                <td className="py-1.5 px-1.5">
-                                                  <input
-                                                    type="text"
-                                                    value={activeHistoryForm.area}
-                                                    onChange={(e) => setActiveHistoryForm({ ...activeHistoryForm, area: e.target.value })}
-                                                    className="w-full p-1.5 border rounded text-xs bg-white text-[#111827] font-medium"
-                                                  />
-                                                </td>
-                                                <td className="py-1.5 px-1.5">
-                                                  <select
-                                                    value={activeHistoryForm.designation}
-                                                    onChange={(e) => setActiveHistoryForm({ ...activeHistoryForm, designation: e.target.value as any })}
-                                                    className="w-full p-1.5 border rounded text-xs bg-white text-[#111827] font-medium"
-                                                  >
-                                                    <option value="SK">SK</option>
-                                                    <option value="Pathi">Pathi</option>
-                                                    <option value="SR">SR</option>
-                                                    <option value="BSK">BSK</option>
-                                                  </select>
-                                                </td>
-                                                <td className="py-1.5 px-1.5">
-                                                  <select
-                                                    value={activeHistoryForm.status}
-                                                    onChange={(e) => setActiveHistoryForm({ ...activeHistoryForm, status: e.target.value as any })}
-                                                    className="w-full p-1.5 border rounded text-xs bg-white text-[#111827] font-medium"
-                                                  >
-                                                    <option value="Appointed">Appointed</option>
-                                                    <option value="Extension">Extension</option>
-                                                    <option value="Completed">Completed</option>
-                                                    <option value="Under Review">Under Review</option>
-                                                  </select>
-                                                </td>
-                                                <td className="py-1.5 px-1.5">
-                                                  <input
-                                                    type="text"
-                                                    value={activeHistoryForm.letterId}
-                                                    onChange={(e) => setActiveHistoryForm({ ...activeHistoryForm, letterId: e.target.value })}
-                                                    className="w-full p-1.5 border rounded text-xs bg-white text-[#111827] font-medium"
-                                                  />
-                                                </td>
-                                                <td className="py-1.5 px-1.5">
-                                                  <input
-                                                    type="date"
-                                                    value={activeHistoryForm.fromDate}
-                                                    onChange={(e) => setActiveHistoryForm({ ...activeHistoryForm, fromDate: e.target.value })}
-                                                    className="w-full p-1.5 border rounded text-xs bg-white text-[#111827]"
-                                                  />
-                                                </td>
-                                                <td className="py-1.5 px-1.5">
-                                                  <input
-                                                    type="date"
-                                                    value={activeHistoryForm.tillDate}
-                                                    onChange={(e) => setActiveHistoryForm({ ...activeHistoryForm, tillDate: e.target.value })}
-                                                    className="w-full p-1.5 border rounded text-xs bg-white text-[#111827]"
-                                                  />
-                                                </td>
-                                                <td className="py-1.5 px-1.5">
-                                                  <input
-                                                    type="text"
-                                                    value={activeHistoryForm.remarks}
-                                                    onChange={(e) => setActiveHistoryForm({ ...activeHistoryForm, remarks: e.target.value })}
-                                                    className="w-full p-1.5 border rounded text-xs bg-white text-[#111827] font-medium"
-                                                  />
-                                                </td>
-                                                <td className="py-1.5 px-1.5 text-center">
-                                                  <div className="flex items-center justify-center gap-1.5">
-                                                    <button
-                                                      onClick={() => saveEditedHistory(item.srNo)}
-                                                      className="p-1.5 rounded bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs"
-                                                      title="Save"
-                                                    >
-                                                      <Check size={14} />
-                                                    </button>
-                                                    <button
-                                                      onClick={cancelEditHistory}
-                                                      className="p-1.5 rounded bg-slate-200 text-slate-800 hover:bg-slate-300"
-                                                      title="Cancel"
-                                                    >
-                                                      <X size={14} />
-                                                    </button>
-                                                  </div>
-                                                </td>
-                                              </tr>
-                                            );
-                                          }
-
-                                          return (
-                                            <tr key={hist.id} className="hover:bg-[#F9FAFB] text-sm">
-                                              <td className="py-3 px-3 font-semibold text-[#111827]">{hist.centre}</td>
-                                              <td className="py-3 px-3 font-medium text-[#374151]">{hist.area}</td>
-                                              <td className="py-3 px-3">
-                                                <span className="px-2 py-0.5 rounded text-xs font-bold bg-[#F8EBEB] text-[#7A1315] border border-[#7A1315]/20">
-                                                  {hist.designation}
-                                                </span>
-                                              </td>
-                                              <td className="py-3 px-3">
-                                                <span
-                                                  className={`px-2.5 py-1 rounded text-xs font-bold ${
-                                                    hist.status === 'Appointed'
-                                                      ? 'bg-blue-50 text-blue-800 border border-blue-200'
-                                                      : hist.status === 'Extension'
-                                                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                                                      : 'bg-slate-100 text-slate-800 border border-slate-200'
-                                                  }`}
-                                                >
-                                                  {hist.status}
-                                                </span>
-                                              </td>
-                                              <td className="py-3 px-3 font-mono text-xs font-bold text-[#1F2937]">{hist.letterId}</td>
-                                              <td className="py-3 px-3 text-[#374151] font-semibold">{hist.fromDate}</td>
-                                              <td className="py-3 px-3 text-[#374151] font-semibold">{hist.tillDate}</td>
-                                              <td className="py-3 px-3 text-[#111827] font-semibold">{hist.remarks}</td>
-                                              <td className="py-3 px-3 text-center">
-                                                <div className="flex items-center justify-center gap-2">
-                                                  <button
-                                                    onClick={() => startEditHistory(hist)}
-                                                    className="p-1.5 rounded text-[#4B5563] hover:text-[#7A1315] hover:bg-[#F8EBEB]"
-                                                    title="Edit history log"
-                                                  >
-                                                    <Edit2 size={14} />
-                                                  </button>
-                                                  <button
-                                                    onClick={() => handleDeleteHistory(item.srNo, hist.id)}
-                                                    className="p-1.5 rounded text-[#4B5563] hover:text-rose-600 hover:bg-rose-50"
-                                                    title="Delete history log"
-                                                  >
-                                                    <Trash2 size={14} />
-                                                  </button>
-                                                </div>
-                                              </td>
-                                            </tr>
-                                          );
-                                        })}
-                                      </tbody>
-                                    </table>
-                                  </div>
-                                ) : (
-                                  <p className="text-sm text-[#4B5563]">No history appointments logged yet.</p>
-                                )}
                               </div>
                             </div>
-                          </td>
-                        </tr>
-                      )}
-                    </React.Fragment>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
 
-        {/* Pagination Footer */}
-        {totalItems > 0 && (
-          <div className="px-5 py-4 bg-[#FAFAFA] border-t border-[#E5E7EB] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#374151] font-medium">
-            <div className="flex items-center justify-between sm:justify-start w-full sm:w-auto gap-3">
-              <span>
-                Showing <strong>{startIndex + 1}</strong>&ndash;<strong>{endIndex}</strong> of{' '}
-                <strong>{totalItems}</strong> entries
-              </span>
-              <div className="flex items-center gap-1.5 border-l border-[#D1D5DB] pl-3">
-                <span>Show:</span>
-                <select
-                  value={pageSize}
-                  onChange={(e) => {
-                    setPageSize(Number(e.target.value));
-                    setCurrentPage(1);
-                  }}
-                  className="px-2 py-1 border border-[#D1D5DB] rounded bg-white text-xs font-semibold text-[#111827] focus:outline-none focus:border-[#7A1315]"
-                >
-                  <option value={5}>5</option>
-                  <option value={10}>10</option>
-                  <option value={15}>15</option>
-                  <option value={25}>25</option>
-                </select>
-              </div>
-            </div>
+                            {/* RIGHT 25% (3/12 columns): Sewa & Status */}
+                            <div className="lg:col-span-3 bg-white border border-[#D1D5DB] rounded-lg p-3.5 sm:p-5 shadow-2xs flex flex-col">
+                              <div className="flex items-center gap-2 pb-3 mb-4 border-b border-[#E5E7EB]">
+                                <span className="text-sm">📖</span>
+                                <h4 className="text-xs font-bold uppercase tracking-wider text-[#7A1315]">
+                                  Sewa & Status
+                                </h4>
+                              </div>
 
-            <div className="flex items-center gap-1">
-              <button
-                onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-                disabled={currentPage === 1}
-                className="p-1.5 rounded border border-[#D1D5DB] bg-white text-[#374151] hover:bg-[#F8EBEB] hover:text-[#7A1315] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                aria-label="Previous page"
-              >
-                <ChevronLeft size={16} />
-              </button>
+                              <div className="space-y-2.5 text-xs">
+                                <div className="p-2.5 rounded bg-[#FAFAFA] border border-[#E5E7EB]">
+                                  <span className="text-[10px] font-bold uppercase text-[#4B5563] block">
+                                    Initiation Date
+                                  </span>
+                                  <p className="font-bold text-[#111827] mt-0.5">
+                                    {sewadar.initiationDate || '-'}
+                                  </p>
+                                </div>
 
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => {
-                if (
-                  pageNum === 1 ||
-                  pageNum === totalPages ||
-                  (pageNum >= currentPage - 1 && pageNum <= currentPage + 1)
-                ) {
-                  return (
-                    <button
-                      key={pageNum}
-                      onClick={() => setCurrentPage(pageNum)}
-                      className={`w-8 h-8 rounded text-xs font-bold border transition-all ${
-                        currentPage === pageNum
-                          ? 'bg-[#7A1315] text-white border-[#7A1315]'
-                          : 'bg-white text-[#374151] border-[#D1D5DB] hover:bg-[#ECECEC]'
-                      }`}
-                    >
-                      {pageNum}
-                    </button>
-                  );
-                }
-                if (pageNum === currentPage - 2 || pageNum === currentPage + 2) {
-                  return (
-                    <span key={pageNum} className="px-1 text-[#9CA3AF]">
-                      ...
-                    </span>
-                  );
-                }
-                return null;
-              })}
+                                <div className="p-2.5 rounded bg-[#FAFAFA] border border-[#E5E7EB] flex items-center justify-between">
+                                  <div>
+                                    <span className="text-[10px] font-bold uppercase text-[#4B5563] block">
+                                      Current Status
+                                    </span>
+                                    <p className="font-bold text-[#111827] mt-0.5">
+                                      {sewadar.status || 'Active'}
+                                    </p>
+                                  </div>
+                                  <span
+                                    className={`px-2 py-0.5 rounded text-[11px] font-bold border ${
+                                      (sewadar.status || 'Active') === 'Active'
+                                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                        : 'bg-amber-50 text-amber-800 border-amber-200'
+                                    }`}
+                                  >
+                                    {sewadar.status || 'Active'}
+                                  </span>
+                                </div>
 
-              <button
-                onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
-                disabled={currentPage === totalPages}
-                className="p-1.5 rounded border border-[#D1D5DB] bg-white text-[#374151] hover:bg-[#F8EBEB] hover:text-[#7A1315] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                aria-label="Next page"
-              >
-                <ChevronRight size={16} />
-              </button>
-            </div>
-          </div>
-        )}
+                                <div className="p-2.5 rounded bg-[#FAFAFA] border border-[#E5E7EB]">
+                                  <span className="text-[10px] font-bold uppercase text-[#4B5563] block">
+                                    Qualification
+                                  </span>
+                                  <p className="font-semibold text-[#111827] mt-0.5">
+                                    {sewadar.qualification || '-'}
+                                  </p>
+                                </div>
+
+                                <div className="p-2.5 rounded bg-[#FAFAFA] border border-[#E5E7EB]">
+                                  <span className="text-[10px] font-bold uppercase text-[#4B5563] block">
+                                    Profession
+                                  </span>
+                                  <p className="font-semibold text-[#111827] mt-0.5">
+                                    {sewadar.profession || '-'}
+                                  </p>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-2">
+                                  <div className="p-2.5 rounded bg-[#FAFAFA] border border-[#E5E7EB]">
+                                    <span className="text-[10px] font-bold uppercase text-[#4B5563] block">
+                                      Joining Date
+                                    </span>
+                                    <p className="font-bold text-[#111827] mt-0.5">
+                                      {sewadar.dateOfJoining}
+                                    </p>
+                                  </div>
+                                  <div className="p-2.5 rounded bg-[#FAFAFA] border border-[#E5E7EB]">
+                                    <span className="text-[10px] font-bold uppercase text-[#4B5563] block">
+                                      Retirement Date
+                                    </span>
+                                    <p className="font-bold text-[#111827] mt-0.5">
+                                      {sewadar.retirementDate || '-'}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                <div className="p-2.5 rounded bg-[#FAFAFA] border border-[#E5E7EB]">
+                                  <span className="text-[10px] font-bold uppercase text-[#4B5563] block">
+                                    Remarks
+                                  </span>
+                                  <p className="text-[#1F2937] font-medium italic mt-0.5">
+                                    &ldquo;{sewadar.remarks || 'No remarks'}&rdquo;
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* LOWER SECTION: Full Width History & Appointment Logs */}
+                          <div className="bg-white border border-[#D1D5DB] rounded-lg p-3.5 sm:p-5 shadow-2xs">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E5E7EB]">
+                              <div className="flex items-center gap-2">
+                                <History size={16} className="text-[#7A1315]" />
+                                <h4 className="text-xs font-bold uppercase tracking-wider text-[#7A1315]">
+                                  History & Appointment Logs ({sewadar.history.length})
+                                </h4>
+                              </div>
+
+                              <button
+                                onClick={() => openAddHistoryForm(sewadar)}
+                                className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-bold bg-[#F8EBEB] text-[#7A1315] hover:bg-[#7A1315] hover:text-white border border-[#7A1315]/25 transition-colors self-start sm:self-auto"
+                              >
+                                <PlusCircle size={13} />
+                                <span>+ Add Appointment / Extension</span>
+                              </button>
+                            </div>
+
+                            {/* Add New Log Form */}
+                            {isAddingHistory && (
+                              <div className="mb-4 p-4 rounded-md bg-[#FAFAFA] border border-[#7A1315]/40 space-y-3">
+                                <p className="text-xs font-bold text-[#7A1315] uppercase tracking-wider">
+                                  New Appointment / Extension Entry
+                                </p>
+                                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+                                  <div>
+                                    <label className="block font-bold text-[#1F2937] mb-1">Center *</label>
+                                    <input
+                                      type="text"
+                                      value={newLogCentre}
+                                      onChange={(e) => setNewLogCentre(e.target.value)}
+                                      className="w-full px-2.5 py-1.5 border border-[#D1D5DB] rounded bg-white text-[#111827] font-medium"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-[#1F2937] mb-1">Area *</label>
+                                    <input
+                                      type="text"
+                                      value={newLogArea}
+                                      onChange={(e) => setNewLogArea(e.target.value)}
+                                      className="w-full px-2.5 py-1.5 border border-[#D1D5DB] rounded bg-white text-[#111827] font-medium"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-[#1F2937] mb-1">Designation</label>
+                                    <select
+                                      value={newLogDesignation}
+                                      onChange={(e) => setNewLogDesignation(e.target.value as SewaRole)}
+                                      className="w-full px-2.5 py-1.5 border border-[#D1D5DB] rounded bg-white text-[#111827] font-medium"
+                                    >
+                                      <option value="SK">SK</option>
+                                      <option value="SR">SR</option>
+                                      <option value="Pathi">Pathi</option>
+                                      <option value="BSK">BSK</option>
+                                    </select>
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-[#1F2937] mb-1">Status</label>
+                                    <select
+                                      value={newLogStatus}
+                                      onChange={(e) =>
+                                        setNewLogStatus(e.target.value as HistoryRecord['status'])
+                                      }
+                                      className="w-full px-2.5 py-1.5 border border-[#D1D5DB] rounded bg-white text-[#111827] font-medium"
+                                    >
+                                      <option value="Appointed">Appointed</option>
+                                      <option value="Extension">Extension</option>
+                                      <option value="Completed">Completed</option>
+                                      <option value="Under Review">Under Review</option>
+                                    </select>
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-[#1F2937] mb-1">Letter ID</label>
+                                    <input
+                                      type="text"
+                                      placeholder="SCI/RAJ/2026/..."
+                                      value={newLogLetterId}
+                                      onChange={(e) => setNewLogLetterId(e.target.value)}
+                                      className="w-full px-2.5 py-1.5 border border-[#D1D5DB] rounded bg-white text-[#111827] font-medium"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-[#1F2937] mb-1">
+                                      Date of Approval *
+                                    </label>
+                                    <input
+                                      type="date"
+                                      value={newLogApprovalDate}
+                                      onChange={(e) => setNewLogApprovalDate(e.target.value)}
+                                      className="w-full px-2.5 py-1.5 border border-[#D1D5DB] rounded bg-white text-[#111827] font-medium"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-[#1F2937] mb-1">From *</label>
+                                    <input
+                                      type="date"
+                                      value={newLogFromDate}
+                                      onChange={(e) => setNewLogFromDate(e.target.value)}
+                                      className="w-full px-2.5 py-1.5 border border-[#D1D5DB] rounded bg-white text-[#111827] font-medium"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block font-bold text-[#1F2937] mb-1">Till</label>
+                                    <input
+                                      type="date"
+                                      value={newLogTillDate}
+                                      onChange={(e) => setNewLogTillDate(e.target.value)}
+                                      className="w-full px-2.5 py-1.5 border border-[#D1D5DB] rounded bg-white text-[#111827] font-medium"
+                                    />
+                                  </div>
+                                  <div className="sm:col-span-4">
+                                    <label className="block font-bold text-[#1F2937] mb-1">Remarks</label>
+                                    <input
+                                      type="text"
+                                      placeholder="e.g. Extension for 5 Years by SCI"
+                                      value={newLogRemarks}
+                                      onChange={(e) => setNewLogRemarks(e.target.value)}
+                                      className="w-full px-2.5 py-1.5 border border-[#D1D5DB] rounded bg-white text-[#111827] font-medium"
+                                    />
+                                  </div>
+                                </div>
+                                <div className="flex justify-end gap-2 pt-2">
+                                  <button
+                                    onClick={() => setAddingHistorySrNo(null)}
+                                    className="px-3 py-1.5 text-xs font-semibold rounded border border-[#D1D5DB] text-[#374151] bg-white hover:bg-[#ECECEC]"
+                                  >
+                                    Cancel
+                                  </button>
+                                  <button
+                                    onClick={() => handleSaveNewHistoryLog(sewadar.srNo)}
+                                    className="px-3.5 py-1.5 text-xs font-bold rounded bg-[#7A1315] text-white hover:bg-[#630F11]"
+                                  >
+                                    Save Log
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+
+                            {/* History Table */}
+                            <div className="overflow-x-auto border border-[#E5E7EB] rounded">
+                              <table className="w-full text-left border-collapse text-xs min-w-[920px]">
+                                <thead>
+                                  <tr className="bg-[#ECECEC] border-b border-[#D1D5DB] text-[#111827] text-[11px] font-bold uppercase tracking-wider">
+                                    <th className="py-2.5 px-3">Center</th>
+                                    <th className="py-2.5 px-3">Area</th>
+                                    <th className="py-2.5 px-3">Designation</th>
+                                    <th className="py-2.5 px-3">Status</th>
+                                    <th className="py-2.5 px-3">Letter ID</th>
+                                    <th className="py-2.5 px-3">Date of Approval</th>
+                                    <th className="py-2.5 px-3">From</th>
+                                    <th className="py-2.5 px-3">Till</th>
+                                    <th className="py-2.5 px-3">Remarks</th>
+                                    <th className="py-2.5 px-3 text-center w-20">Action</th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-[#E5E7EB]">
+                                  {sewadar.history.map((record) => {
+                                    const isEditingRow = editingHistoryId === record.id;
+
+                                    if (isEditingRow) {
+                                      return (
+                                        <tr key={record.id} className="bg-[#FFFBEB]">
+                                          <td className="py-2 px-2">
+                                            <input
+                                              type="text"
+                                              value={editLogCentre}
+                                              onChange={(e) => setEditLogCentre(e.target.value)}
+                                              className="w-24 px-1.5 py-1 border border-[#D1D5DB] rounded text-xs text-[#111827] bg-white font-medium"
+                                            />
+                                          </td>
+                                          <td className="py-2 px-2">
+                                            <input
+                                              type="text"
+                                              value={editLogArea}
+                                              onChange={(e) => setEditLogArea(e.target.value)}
+                                              className="w-24 px-1.5 py-1 border border-[#D1D5DB] rounded text-xs text-[#111827] bg-white font-medium"
+                                            />
+                                          </td>
+                                          <td className="py-2 px-2">
+                                            <select
+                                              value={editLogDesignation}
+                                              onChange={(e) =>
+                                                setEditLogDesignation(e.target.value as SewaRole)
+                                              }
+                                              className="px-1.5 py-1 border border-[#D1D5DB] rounded text-xs text-[#111827] bg-white font-medium"
+                                            >
+                                              <option value="SK">SK</option>
+                                              <option value="SR">SR</option>
+                                              <option value="Pathi">Pathi</option>
+                                              <option value="BSK">BSK</option>
+                                            </select>
+                                          </td>
+                                          <td className="py-2 px-2">
+                                            <select
+                                              value={editLogStatus}
+                                              onChange={(e) =>
+                                                setEditLogStatus(
+                                                  e.target.value as HistoryRecord['status']
+                                                )
+                                              }
+                                              className="px-1.5 py-1 border border-[#D1D5DB] rounded text-xs text-[#111827] bg-white font-medium"
+                                            >
+                                              <option value="Appointed">Appointed</option>
+                                              <option value="Extension">Extension</option>
+                                              <option value="Completed">Completed</option>
+                                              <option value="Under Review">Under Review</option>
+                                            </select>
+                                          </td>
+                                          <td className="py-2 px-2">
+                                            <input
+                                              type="text"
+                                              value={editLogLetterId}
+                                              onChange={(e) => setEditLogLetterId(e.target.value)}
+                                              className="w-28 px-1.5 py-1 border border-[#D1D5DB] rounded text-xs text-[#111827] bg-white font-medium"
+                                            />
+                                          </td>
+                                          <td className="py-2 px-2">
+                                            <input
+                                              type="date"
+                                              value={editLogApprovalDate}
+                                              onChange={(e) =>
+                                                setEditLogApprovalDate(e.target.value)
+                                              }
+                                              className="px-1.5 py-1 border border-[#D1D5DB] rounded text-xs text-[#111827] bg-white font-medium"
+                                            />
+                                          </td>
+                                          <td className="py-2 px-2">
+                                            <input
+                                              type="date"
+                                              value={editLogFromDate}
+                                              onChange={(e) => setEditLogFromDate(e.target.value)}
+                                              className="px-1.5 py-1 border border-[#D1D5DB] rounded text-xs text-[#111827] bg-white font-medium"
+                                            />
+                                          </td>
+                                          <td className="py-2 px-2">
+                                            <input
+                                              type="date"
+                                              value={editLogTillDate}
+                                              onChange={(e) => setEditLogTillDate(e.target.value)}
+                                              className="px-1.5 py-1 border border-[#D1D5DB] rounded text-xs text-[#111827] bg-white font-medium"
+                                            />
+                                          </td>
+                                          <td className="py-2 px-2">
+                                            <input
+                                              type="text"
+                                              value={editLogRemarks}
+                                              onChange={(e) => setEditLogRemarks(e.target.value)}
+                                              className="w-full min-w-[140px] px-1.5 py-1 border border-[#D1D5DB] rounded text-xs text-[#111827] bg-white font-medium"
+                                            />
+                                          </td>
+                                          <td className="py-2 px-2 text-center">
+                                            <div className="flex items-center justify-center gap-1">
+                                              <button
+                                                onClick={() =>
+                                                  handleSaveEditHistory(sewadar.srNo, record.id)
+                                                }
+                                                title="Save Changes"
+                                                className="p-1 rounded bg-emerald-600 text-white hover:bg-emerald-700"
+                                              >
+                                                <Check size={13} />
+                                              </button>
+                                              <button
+                                                onClick={() => setEditingHistoryId(null)}
+                                                title="Cancel"
+                                                className="p-1 rounded bg-gray-200 text-gray-800 hover:bg-gray-300"
+                                              >
+                                                <X size={13} />
+                                              </button>
+                                            </div>
+                                          </td>
+                                        </tr>
+                                      );
+                                    }
+
+                                    return (
+                                      <tr key={record.id} className="hover:bg-[#FAFAFA]">
+                                        <td className="py-2.5 px-3 font-semibold text-[#111827]">
+                                          {record.centre}
+                                        </td>
+                                        <td className="py-2.5 px-3 font-medium text-[#1F2937]">
+                                          {record.area}
+                                        </td>
+                                        <td className="py-2.5 px-3">
+                                          <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#F8EBEB] text-[#7A1315] border border-[#7A1315]/20">
+                                            {record.designation}
+                                          </span>
+                                        </td>
+                                        <td className="py-2.5 px-3">
+                                          <span
+                                            className={`inline-block px-2 py-0.5 rounded text-[11px] font-bold border ${getStatusBadgeStyle(
+                                              record.status
+                                            )}`}
+                                          >
+                                            {record.status}
+                                          </span>
+                                        </td>
+                                        <td className="py-2.5 px-3 font-mono font-semibold text-[#111827]">
+                                          {record.letterId}
+                                        </td>
+                                        <td className="py-2.5 px-3 font-bold text-[#7A1315]">
+                                          {record.dateOfApproval || record.fromDate}
+                                        </td>
+                                        <td className="py-2.5 px-3 font-semibold text-[#111827]">
+                                          {record.fromDate}
+                                        </td>
+                                        <td className="py-2.5 px-3 font-semibold text-[#111827]">
+                                          {record.tillDate}
+                                        </td>
+                                        <td className="py-2.5 px-3 font-medium text-[#1F2937]">
+                                          {record.remarks}
+                                        </td>
+                                        <td className="py-2.5 px-3 text-center">
+                                          <div className="flex items-center justify-center gap-1">
+                                            <button
+                                              onClick={() => startEditHistory(record)}
+                                              title="Edit Row"
+                                              className="p-1 rounded text-[#374151] hover:text-[#7A1315] hover:bg-[#F8EBEB] transition-colors"
+                                            >
+                                              <Edit3 size={14} />
+                                            </button>
+                                            <button
+                                              onClick={() =>
+                                                handleDeleteHistory(sewadar.srNo, record.id)
+                                              }
+                                              title="Delete Row"
+                                              className="p-1 rounded text-[#374151] hover:text-red-700 hover:bg-red-50 transition-colors"
+                                            >
+                                              <Trash2 size={14} />
+                                            </button>
+                                          </div>
+                                        </td>
+                                      </tr>
+                                    );
+                                  })}
+
+                                  {sewadar.history.length === 0 && (
+                                    <tr>
+                                      <td
+                                        colSpan={10}
+                                        className="py-4 text-center text-[#4B5563] font-medium"
+                                      >
+                                        No appointment or extension records logged yet.
+                                      </td>
+                                    </tr>
+                                  )}
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
 
-      {/* Edit Sewadar Modal Component */}
-      <EditSewadarModal
-        sewadar={editingSewadar}
-        isOpen={isEditModalOpen}
-        onClose={() => {
-          setIsEditModalOpen(false);
-          setEditingSewadar(null);
-        }}
-        onSave={handleSaveEdit}
-      />
+      {/* Edit Sewadar Modal */}
+      {editingSewadar && (
+        <EditSewadarModal
+          sewadar={editingSewadar}
+          isOpen={Boolean(editingSewadar)}
+          onClose={() => setEditingSewadar(null)}
+          onSave={(updated) => {
+            updateSewadarRecord(updated);
+            onDataRefresh();
+          }}
+        />
+      )}
     </>
   );
 }

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { 
+  FileSpreadsheet,
   LayoutDashboard, 
   UserPlus, 
   Baby,
@@ -12,10 +13,12 @@ import {
   X
 } from 'lucide-react';
 
+
 const navItems = [
   { label: 'Dashboard', href: '/', icon: LayoutDashboard },
   { label: 'Add new', href: '/add-new', icon: UserPlus },
   { label: 'Baal Satsang', href: '/baal-satsang', icon: Baby },
+  { label: 'Bulk Import', href: '/bulk-import', icon: FileSpreadsheet, }
 ];
 
 export default function Sidebar() {

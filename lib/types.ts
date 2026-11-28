@@ -7,6 +7,7 @@ export interface HistoryRecord {
   designation: SewaRole;
   status: 'Appointed' | 'Extension' | 'Completed' | 'Under Review';
   letterId: string;
+  dateOfApproval: string; // Date when appointment/extension was issued
   fromDate: string;
   tillDate: string;
   remarks: string;
@@ -14,8 +15,10 @@ export interface HistoryRecord {
 
 export interface Sewadar {
   srNo: number;
-  iNo: string;
+  idNo: string; // Renamed from iNo
   name: string;
+  satsangPoint?: string; // New
+  subCenter?: string;    // New
   centre: string;
   area: string;
   sewa: SewaRole;
@@ -42,6 +45,6 @@ export interface Sewadar {
   qualification?: string;
   profession?: string;
   professionDetail?: string;
-  exitDate?: string;
+  retirementDate?: string; // Renamed from exitDate
   remarks?: string;
 }

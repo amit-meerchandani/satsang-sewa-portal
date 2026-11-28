@@ -21,6 +21,7 @@ export default function EditSewadarModal({
 
   // Basic Information
   const [name, setName] = useState(sewadar.name);
+  const [idNo, setIdNo] = useState(sewadar.idNo);
   const [beasId, setBeasId] = useState(sewadar.beasId || '');
   const [gender, setGender] = useState(sewadar.gender || 'Male');
   const [dob, setDob] = useState(sewadar.dob || '');
@@ -35,6 +36,8 @@ export default function EditSewadarModal({
   const [email, setEmail] = useState(sewadar.email || '');
 
   // Sewa Details
+  const [satsangPoint, setSatsangPoint] = useState(sewadar.satsangPoint || '');
+  const [subCenter, setSubCenter] = useState(sewadar.subCenter || '');
   const [centre, setCentre] = useState(sewadar.centre);
   const [area, setArea] = useState(sewadar.area);
   const [sewa, setSewa] = useState<SewaRole>(sewadar.sewa);
@@ -43,14 +46,16 @@ export default function EditSewadarModal({
   const [qualification, setQualification] = useState(sewadar.qualification || '');
   const [profession, setProfession] = useState(sewadar.profession || '');
   const [dateOfJoining, setDateOfJoining] = useState(sewadar.dateOfJoining);
-  const [exitDate, setExitDate] = useState(sewadar.exitDate || '');
+  const [retirementDate, setRetirementDate] = useState(sewadar.retirementDate || '');
   const [remarks, setRemarks] = useState(sewadar.remarks || '');
 
   // Add History Record Form
+  const todayStr = new Date().toISOString().split('T')[0];
   const [showAddHistory, setShowAddHistory] = useState(false);
   const [histStatus, setHistStatus] = useState<HistoryRecord['status']>('Extension');
   const [histLetterId, setHistLetterId] = useState('');
-  const [histFromDate, setHistFromDate] = useState(new Date().toISOString().split('T')[0]);
+  const [histDateOfApproval, setHistDateOfApproval] = useState(todayStr);
+  const [histFromDate, setHistFromDate] = useState(todayStr);
   const [histTillDate, setHistTillDate] = useState('');
   const [histRemarks, setHistRemarks] = useState('Extension for 5 Years');
 
@@ -67,6 +72,7 @@ export default function EditSewadarModal({
         designation: sewa,
         status: histStatus,
         letterId: histLetterId.trim() || `SCI/RAJ/${new Date().getFullYear()}/001`,
+        dateOfApproval: histDateOfApproval || histFromDate,
         fromDate: histFromDate,
         tillDate: histTillDate || histFromDate,
         remarks: histRemarks.trim(),
@@ -76,6 +82,7 @@ export default function EditSewadarModal({
 
     const updated: Sewadar = {
       ...sewadar,
+      idNo: idNo.trim().toUpperCase(),
       name: name.trim(),
       beasId: beasId.trim(),
       gender,
@@ -89,6 +96,8 @@ export default function EditSewadarModal({
       address: address.trim(),
       phone: phone.trim(),
       email: email.trim(),
+      satsangPoint: satsangPoint.trim(),
+      subCenter: subCenter.trim(),
       centre: centre.trim(),
       area: area.trim(),
       sewa,
@@ -97,7 +106,7 @@ export default function EditSewadarModal({
       qualification: qualification.trim(),
       profession: profession.trim(),
       dateOfJoining,
-      exitDate: exitDate.trim(),
+      retirementDate: retirementDate.trim(),
       remarks: remarks.trim(),
       history: updatedHistory,
     };
@@ -113,7 +122,7 @@ export default function EditSewadarModal({
           <div className="flex items-center gap-2 text-[#7A1315]">
             <Edit3 size={16} />
             <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider truncate">
-              Edit Dossier &mdash; {sewadar.name} ({sewadar.iNo})
+              Edit Dossier &mdash; {sewadar.name} ({sewadar.idNo})
             </h3>
           </div>
           <button
@@ -138,6 +147,16 @@ export default function EditSewadarModal({
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  className="w-full px-2.5 py-1.5 border rounded focus:border-[#7A1315] outline-none"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-[#374151] mb-1">ID No.</label>
+                <input
+                  type="text"
+                  required
+                  value={idNo}
+                  onChange={(e) => setIdNo(e.target.value)}
                   className="w-full px-2.5 py-1.5 border rounded focus:border-[#7A1315] outline-none"
                 />
               </div>
@@ -238,7 +257,7 @@ export default function EditSewadarModal({
                   className="w-full px-2.5 py-1.5 border rounded outline-none"
                 />
               </div>
-              <div>
+              <div className="sm:col-span-3">
                 <label className="block font-semibold text-[#374151] mb-1">Email</label>
                 <input
                   type="email"
@@ -265,6 +284,24 @@ export default function EditSewadarModal({
               2. Sewa, Profession & Status
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block font-semibold text-[#374151] mb-1">Satsang Point</label>
+                <input
+                  type="text"
+                  value={satsangPoint}
+                  onChange={(e) => setSatsangPoint(e.target.value)}
+                  className="w-full px-2.5 py-1.5 border rounded outline-none"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-[#374151] mb-1">Sub Center</label>
+                <input
+                  type="text"
+                  value={subCenter}
+                  onChange={(e) => setSubCenter(e.target.value)}
+                  className="w-full px-2.5 py-1.5 border rounded outline-none"
+                />
+              </div>
               <div>
                 <label className="block font-semibold text-[#374151] mb-1">Centre</label>
                 <input
@@ -347,12 +384,12 @@ export default function EditSewadarModal({
                 />
               </div>
               <div>
-                <label className="block font-semibold text-[#374151] mb-1">Exit Date</label>
+                <label className="block font-semibold text-[#374151] mb-1">Retirement Date</label>
                 <input
                   type="text"
                   placeholder="e.g. -"
-                  value={exitDate}
-                  onChange={(e) => setExitDate(e.target.value)}
+                  value={retirementDate}
+                  onChange={(e) => setRetirementDate(e.target.value)}
                   className="w-full px-2.5 py-1.5 border rounded outline-none"
                 />
               </div>
@@ -387,7 +424,7 @@ export default function EditSewadarModal({
 
             {showAddHistory && (
               <div className="p-3 bg-[#F8EBEB]/40 border border-[#D1D5DB] rounded space-y-3">
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
                   <div>
                     <label className="block font-semibold text-[#374151] mb-1">Status</label>
                     <select
@@ -412,6 +449,15 @@ export default function EditSewadarModal({
                     />
                   </div>
                   <div>
+                    <label className="block font-semibold text-[#374151] mb-1">Date of Approval</label>
+                    <input
+                      type="date"
+                      value={histDateOfApproval}
+                      onChange={(e) => setHistDateOfApproval(e.target.value)}
+                      className="w-full px-2 py-1.5 border rounded bg-white"
+                    />
+                  </div>
+                  <div>
                     <label className="block font-semibold text-[#374151] mb-1">From Date</label>
                     <input
                       type="date"
@@ -429,7 +475,7 @@ export default function EditSewadarModal({
                       className="w-full px-2 py-1.5 border rounded bg-white"
                     />
                   </div>
-                  <div className="sm:col-span-4">
+                  <div className="sm:col-span-5">
                     <label className="block font-semibold text-[#374151] mb-1">Remarks</label>
                     <input
                       type="text"
