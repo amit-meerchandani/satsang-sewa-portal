@@ -2,13 +2,7 @@
 
 import React, { useState } from 'react';
 import { Sewadar, SewaRole, HistoryRecord } from '@/lib/types';
-import {
-  addHistoryLog,
-  updateHistoryLog,
-  deleteHistoryLog,
-  updateSewadarRecord,
-  getLatestApprovalDate,
-} from '@/data/mockSewadars';
+import { getLatestApprovalDate } from '@/data/mockSewadars';
 import EditSewadarModal from './EditSewadarModal';
 import {
   Plus,
@@ -29,7 +23,7 @@ interface SewadarTableProps {
 }
 
 export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps) {
-  const [expandedSrNos, setExpandedSrNos] = useState<number[]>(data.length > 0 ? [data[0].srNo] : []);
+  const [expandedSrNos, setExpandedSrNos] = useState<number[]>([]);
   const [editingSewadar, setEditingSewadar] = useState<Sewadar | null>(null);
 
   // Add New History Log State
@@ -56,6 +50,23 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
   const [editLogTillDate, setEditLogTillDate] = useState('');
   const [editLogRemarks, setEditLogRemarks] = useState('');
 
+  const persistSewadarUpdate = async (updatedSewadar: Sewadar) => {
+    try {
+      const res = await fetch(`/api/sewadars/${updatedSewadar.srNo}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedSewadar),
+      });
+      if (!res.ok) {
+        alert('Failed to save changes to the database.');
+        return;
+      }
+      onDataRefresh();
+    } catch {
+      alert('Network error while saving changes.');
+    }
+  };
+
   const toggleExpand = (srNo: number) => {
     setExpandedSrNos((prev) =>
       prev.includes(srNo) ? prev.filter((id) => id !== srNo) : [...prev, srNo]
@@ -77,10 +88,11 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
     setNewLogRemarks('Extension for 5 Years by SCI');
   };
 
-  const handleSaveNewHistoryLog = (srNo: number) => {
+  const handleSaveNewHistoryLog = async (sewadar: Sewadar) => {
     if (!newLogCentre.trim() || !newLogFromDate) return;
 
-    addHistoryLog(srNo, {
+    const newRecord: HistoryRecord = {
+      id: `h-${sewadar.srNo}-${Date.now()}`,
       centre: newLogCentre.trim(),
       area: newLogArea.trim(),
       designation: newLogDesignation,
@@ -90,10 +102,13 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
       fromDate: newLogFromDate,
       tillDate: newLogTillDate || '-',
       remarks: newLogRemarks.trim() || 'No remarks',
-    });
+    };
 
     setAddingHistorySrNo(null);
-    onDataRefresh();
+    await persistSewadarUpdate({
+      ...sewadar,
+      history: [newRecord, ...sewadar.history],
+    });
   };
 
   const startEditHistory = (record: HistoryRecord) => {
@@ -110,25 +125,30 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
     setEditLogRemarks(record.remarks);
   };
 
-  const handleSaveEditHistory = (srNo: number, historyId: string) => {
-    updateHistoryLog(srNo, historyId, {
-      centre: editLogCentre.trim(),
-      area: editLogArea.trim(),
-      designation: editLogDesignation,
-      status: editLogStatus,
-      letterId: editLogLetterId.trim(),
-      dateOfApproval: editLogApprovalDate,
-      fromDate: editLogFromDate,
-      tillDate: editLogTillDate,
-      remarks: editLogRemarks.trim(),
-    });
+  const handleSaveEditHistory = async (sewadar: Sewadar, historyId: string) => {
+    const updatedHistory = sewadar.history.map((h) =>
+      h.id === historyId
+        ? {
+            ...h,
+            centre: editLogCentre.trim(),
+            area: editLogArea.trim(),
+            designation: editLogDesignation,
+            status: editLogStatus,
+            letterId: editLogLetterId.trim(),
+            dateOfApproval: editLogApprovalDate,
+            fromDate: editLogFromDate,
+            tillDate: editLogTillDate,
+            remarks: editLogRemarks.trim(),
+          }
+        : h
+    );
     setEditingHistoryId(null);
-    onDataRefresh();
+    await persistSewadarUpdate({ ...sewadar, history: updatedHistory });
   };
 
-  const handleDeleteHistory = (srNo: number, historyId: string) => {
-    deleteHistoryLog(srNo, historyId);
-    onDataRefresh();
+  const handleDeleteHistory = async (sewadar: Sewadar, historyId: string) => {
+    const updatedHistory = sewadar.history.filter((h) => h.id !== historyId);
+    await persistSewadarUpdate({ ...sewadar, history: updatedHistory });
   };
 
   const getStatusBadgeStyle = (status: HistoryRecord['status']) => {
@@ -247,7 +267,7 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
                               </div>
 
                               <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 items-start">
-                                {/* Compact Photo Box: Left-aligned on mobile, compact top-aligned box on desktop */}
+                                {/* Compact Photo Box */}
                                 <div className="flex-shrink-0 flex flex-row sm:flex-col items-center justify-start sm:justify-center gap-4 sm:gap-0 w-full sm:w-36 bg-[#F9FAFB] border-2 border-dashed border-[#D1D5DB] rounded-lg p-3 text-left sm:text-center">
                                   {sewadar.photoUrl ? (
                                     <img
@@ -604,7 +624,7 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
                                     Cancel
                                   </button>
                                   <button
-                                    onClick={() => handleSaveNewHistoryLog(sewadar.srNo)}
+                                    onClick={() => handleSaveNewHistoryLog(sewadar)}
                                     className="px-3.5 py-1.5 text-xs font-bold rounded bg-[#7A1315] text-white hover:bg-[#630F11]"
                                   >
                                     Save Log
@@ -729,7 +749,7 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
                                             <div className="flex items-center justify-center gap-1">
                                               <button
                                                 onClick={() =>
-                                                  handleSaveEditHistory(sewadar.srNo, record.id)
+                                                  handleSaveEditHistory(sewadar, record.id)
                                                 }
                                                 title="Save Changes"
                                                 className="p-1 rounded bg-emerald-600 text-white hover:bg-emerald-700"
@@ -797,7 +817,7 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
                                             </button>
                                             <button
                                               onClick={() =>
-                                                handleDeleteHistory(sewadar.srNo, record.id)
+                                                handleDeleteHistory(sewadar, record.id)
                                               }
                                               title="Delete Row"
                                               className="p-1 rounded text-[#374151] hover:text-red-700 hover:bg-red-50 transition-colors"
@@ -841,10 +861,7 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
           sewadar={editingSewadar}
           isOpen={Boolean(editingSewadar)}
           onClose={() => setEditingSewadar(null)}
-          onSave={(updated) => {
-            updateSewadarRecord(updated);
-            onDataRefresh();
-          }}
+          onSave={(updated) => persistSewadarUpdate(updated)}
         />
       )}
     </>

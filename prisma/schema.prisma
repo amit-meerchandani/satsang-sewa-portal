@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Sewadar {
+  srNo             Int             @id @default(autoincrement())
+  idNo             String          @unique
+  name             String
+  satsangPoint     String?         @default("-")
+  subCenter        String?         @default("-")
+  centre           String
+  area             String
+  sewa             String          // SK, Pathi, SR, BSK
+  dateOfJoining    String
+  category         String          // Regular, Baal Satsang
+
+  // Personal & Sewa Dossier Fields
+  beasId           String?
+  photoUrl         String?
+  gender           String?
+  dob              String?
+  age              Int?
+  fatherName       String?
+  motherName       String?
+  marriageStatus   String?
+  spouseName       String?
+  aadharNumber     String?
+  address          String?
+  phone            String?
+  email            String?
+  initiationDate   String?
+  status           String?         @default("Active")
+  qualification    String?
+  profession       String?
+  professionDetail String?
+  retirementDate   String?         @default("-")
+  remarks          String?
+
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  history          HistoryRecord[]
+
+  // Indexes for fast filtering & search at 10,000+ records
+  @@index([category, sewa])
+  @@index([centre])
+  @@index([area])
+  @@index([name])
+}
+
+model HistoryRecord {
+  id             String   @id @default(cuid())
+  centre         String
+  area           String
+  designation    String   // SK, Pathi, SR, BSK
+  status         String   // Appointed, Extension, Completed, Under Review
+  letterId       String
+  dateOfApproval String
+  fromDate       String
+  tillDate       String
+  remarks        String
+
+  sewadarSrNo    Int
+  sewadar        Sewadar  @relation(fields: [sewadarSrNo], references: [srNo], onDelete: Cascade)
+
+  createdAt      DateTime @default(now())
+
+  @@index([sewadarSrNo])
+}

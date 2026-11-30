@@ -1,14 +1,16 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import { mockSewadars, getLatestApprovalDate } from '@/data/mockSewadars';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { Sewadar } from '@/lib/types';
+import { getLatestApprovalDate } from '@/data/mockSewadars';
 import SewaTabs, { DashboardTab } from '@/components/dashboard/SewaTabs';
 import SewadarTable from '@/components/dashboard/SewadarTable';
 import { exportSewadarsToExcel } from '@/lib/exportToExcel';
-import { Search, RotateCcw, Filter, SlidersHorizontal, FileDown } from 'lucide-react';
+import { Search, RotateCcw, Filter, SlidersHorizontal, FileDown, Loader2 } from 'lucide-react';
 
 export default function DashboardPage() {
-  const [tick, setTick] = useState<number>(0);
+  const [regularSewadars, setRegularSewadars] = useState<Sewadar[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<DashboardTab>('ALL');
 
   // Filter States
@@ -19,10 +21,23 @@ export default function DashboardPage() {
   const [dateTo, setDateTo] = useState('');
   const [isFilterOpen, setIsFilterOpen] = useState(true);
 
-  // Extract regular sewadars
-  const regularSewadars = useMemo(() => {
-    return mockSewadars.filter((item) => item.category === 'Regular');
-  }, [tick]);
+  const fetchSewadars = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      const res = await fetch('/api/sewadars?category=Regular', { cache: 'no-store' });
+      if (!res.ok) throw new Error('Failed to load records');
+      const data: Sewadar[] = await res.json();
+      setRegularSewadars(data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchSewadars();
+  }, [fetchSewadars]);
 
   // Counts for the 4 Sewa tab buttons
   const counts = useMemo(() => {
@@ -233,10 +248,17 @@ export default function DashboardPage() {
       </div>
 
       {/* Main Sewadar List */}
-      <SewadarTable 
-        data={filteredData} 
-        onDataRefresh={() => setTick((t) => t + 1)} 
-      />
+      {isLoading ? (
+        <div className="bg-white border border-[#D1D5DB] rounded p-12 flex flex-col items-center justify-center text-xs text-[#6B7280] gap-2 shadow-xs">
+          <Loader2 size={22} className="animate-spin text-[#7A1315]" />
+          <span>Loading sewadar records from database...</span>
+        </div>
+      ) : (
+        <SewadarTable 
+          data={filteredData} 
+          onDataRefresh={fetchSewadars} 
+        />
+      )}
     </div>
   );
 }

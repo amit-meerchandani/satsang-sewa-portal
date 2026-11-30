@@ -3,7 +3,6 @@
 import React, { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { mockSewadars, addBulkSewadars } from '@/data/mockSewadars';
 import {
   downloadBulkImportTemplate,
   parseBulkExcelFile,
@@ -27,6 +26,7 @@ export default function BulkImportPage() {
   const [fileName, setFileName] = useState<string>('');
   const [parsedRows, setParsedRows] = useState<ParsedBulkRow[]>([]);
   const [isDragging, setIsDragging] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
   const [isImported, setIsImported] = useState(false);
   const [importedCount, setImportedCount] = useState(0);
 
@@ -34,8 +34,14 @@ export default function BulkImportPage() {
     setFileName(file.name);
     setIsImported(false);
 
-    const buffer = await file.arrayBuffer();
-    const existingIdNos = new Set(mockSewadars.map((s) => s.idNo.toUpperCase()));
+    const [buffer, res] = await Promise.all([
+      file.arrayBuffer(),
+      fetch('/api/sewadars', { cache: 'no-store' }),
+    ]);
+
+    const existingRecords: Array<{ idNo: string }> = res.ok ? await res.json() : [];
+    const existingIdNos = new Set(existingRecords.map((s) => s.idNo.toUpperCase()));
+
     const results = parseBulkExcelFile(buffer, existingIdNos);
     setParsedRows(results);
   };
@@ -88,16 +94,34 @@ export default function BulkImportPage() {
   const validRows = parsedRows.filter((r) => r.isValid);
   const invalidRows = parsedRows.filter((r) => !r.isValid);
 
-  const handleConfirmImport = () => {
-    if (validRows.length === 0) return;
+  const handleConfirmImport = async () => {
+    if (validRows.length === 0 || isImporting) return;
+    setIsImporting(true);
 
-    const count = addBulkSewadars(validRows.map((r) => r.data));
-    setImportedCount(count);
-    setIsImported(true);
+    try {
+      const res = await fetch('/api/sewadars/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ records: validRows.map((r) => r.data) }),
+      });
 
-    setTimeout(() => {
-      router.push('/');
-    }, 1500);
+      const result = await res.json();
+      if (!res.ok) {
+        alert(result.error || 'Bulk import failed.');
+        setIsImporting(false);
+        return;
+      }
+
+      setImportedCount(result.imported);
+      setIsImported(true);
+
+      setTimeout(() => {
+        router.push('/');
+      }, 1200);
+    } catch {
+      alert('Network error during bulk import.');
+      setIsImporting(false);
+    }
   };
 
   return (
@@ -108,14 +132,13 @@ export default function BulkImportPage() {
           <CheckCircle2 size={18} className="text-emerald-600 flex-shrink-0" />
           <span>
             Successfully imported <strong>{importedCount}</strong> sewadar record
-            {importedCount !== 1 ? 's' : ''}! Redirecting to dashboard...
+            {importedCount !== 1 ? 's' : ''} to database! Redirecting to dashboard...
           </span>
         </div>
       )}
 
       {/* CENTERED BULK IMPORT CARD */}
       <div className="max-w-2xl mx-auto bg-white border border-[#D1D5DB] rounded-xl shadow-sm overflow-hidden">
-        {/* Card Header */}
         <div className="px-6 pt-6 pb-4 flex items-start justify-between">
           <div>
             <h1 className="text-lg font-bold text-[#1F2937]">Bulk Import</h1>
@@ -133,7 +156,6 @@ export default function BulkImportPage() {
           </Link>
         </div>
 
-        {/* Card Body */}
         <div className="px-6 pb-6 space-y-5">
           {/* Dashed Drag & Drop Area */}
           <div
@@ -172,7 +194,8 @@ export default function BulkImportPage() {
                 </label>
 
                 <p className="text-[11px] text-[#6B7280] pt-1">
-                  Max file size: 25MB. Supported file types: <span className="font-semibold text-[#374151]">.xlsx, .xls, .csv</span>
+                  Max file size: 25MB. Supported file types:{' '}
+                  <span className="font-semibold text-[#374151]">.xlsx, .xls, .csv</span>
                 </p>
               </div>
             ) : (
@@ -189,7 +212,10 @@ export default function BulkImportPage() {
                     {invalidRows.length > 0 && (
                       <>
                         {' '}
-                        &bull; <span className="text-rose-700 font-bold">{invalidRows.length} with errors</span>
+                        &bull;{' '}
+                        <span className="text-rose-700 font-bold">
+                          {invalidRows.length} with errors
+                        </span>
                       </>
                     )}
                   </p>
@@ -217,7 +243,6 @@ export default function BulkImportPage() {
             )}
           </div>
 
-          {/* Horizontal "OR" Divider */}
           <div className="relative flex items-center justify-center">
             <div className="border-t border-[#E5E7EB] w-full" />
             <span className="bg-white px-3 text-[10px] font-bold uppercase tracking-widest text-[#9CA3AF]">
@@ -226,14 +251,14 @@ export default function BulkImportPage() {
             <div className="border-t border-[#E5E7EB] w-full" />
           </div>
 
-          {/* Template Download Bar */}
           <div>
             <label className="block text-[10px] font-bold uppercase tracking-wider text-[#6B7280] mb-1.5">
               Need the Standard Format?
             </label>
             <div className="flex items-center justify-between gap-2 p-1.5 pl-3 rounded-md bg-[#F9FAFB] border border-[#E5E7EB]">
               <span className="text-xs text-[#4B5563] truncate">
-                Sewadar_Bulk_Import_Template.xlsx <span className="text-[#9CA3AF]">(2 Sheets: Dossiers + History)</span>
+                Sewadar_Bulk_Import_Template.xlsx{' '}
+                <span className="text-[#9CA3AF]">(2 Sheets: Dossiers + History)</span>
               </span>
               <button
                 type="button"
@@ -247,11 +272,12 @@ export default function BulkImportPage() {
           </div>
         </div>
 
-        {/* Card Footer */}
         <div className="px-6 py-4 bg-[#FAFAFA] border-t border-[#E5E7EB] flex items-center justify-between gap-3">
           <div className="flex items-center gap-1.5 text-xs text-[#6B7280]">
             <Info size={14} className="text-[#7A1315]" />
-            <span>Link multiple history rows using <strong className="text-[#374151]">ID No.</strong></span>
+            <span>
+              Link multiple history rows using <strong className="text-[#374151]">ID No.</strong>
+            </span>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -264,11 +290,13 @@ export default function BulkImportPage() {
 
             <button
               type="button"
-              disabled={validRows.length === 0 || isImported}
+              disabled={validRows.length === 0 || isImporting || isImported}
               onClick={handleConfirmImport}
               className="px-5 py-2 rounded-md text-xs font-bold bg-[#7A1315] text-white hover:bg-[#630F11] disabled:opacity-40 disabled:cursor-not-allowed shadow-xs transition-colors"
             >
-              Import{validRows.length > 0 ? ` (${validRows.length})` : ''}
+              {isImporting
+                ? 'Importing...'
+                : `Import${validRows.length > 0 ? ` (${validRows.length})` : ''}`}
             </button>
           </div>
         </div>

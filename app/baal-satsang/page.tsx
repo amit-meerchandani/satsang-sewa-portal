@@ -1,13 +1,15 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import { mockSewadars, getLatestApprovalDate } from '@/data/mockSewadars';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { Sewadar } from '@/lib/types';
+import { getLatestApprovalDate } from '@/data/mockSewadars';
 import SewadarTable from '@/components/dashboard/SewadarTable';
 import { exportSewadarsToExcel } from '@/lib/exportToExcel';
-import { Baby, Search, RotateCcw, Filter, SlidersHorizontal, FileDown } from 'lucide-react';
+import { Baby, Search, RotateCcw, Filter, SlidersHorizontal, FileDown, Loader2 } from 'lucide-react';
 
 export default function BaalSatsangPage() {
-  const [tick, setTick] = useState<number>(0);
+  const [allBskMembers, setAllBskMembers] = useState<Sewadar[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   // Filter States
   const [query, setQuery] = useState('');
@@ -17,10 +19,23 @@ export default function BaalSatsangPage() {
   const [dateTo, setDateTo] = useState('');
   const [isFilterOpen, setIsFilterOpen] = useState(true);
 
-  // Extract all Baal Satsang records (BSKs)
-  const allBskMembers = useMemo(() => {
-    return mockSewadars.filter((item) => item.category === 'Baal Satsang');
-  }, [tick]);
+  const fetchBskMembers = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      const res = await fetch('/api/sewadars?category=Baal%20Satsang', { cache: 'no-store' });
+      if (!res.ok) throw new Error('Failed to load BSK records');
+      const data: Sewadar[] = await res.json();
+      setAllBskMembers(data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchBskMembers();
+  }, [fetchBskMembers]);
 
   const centres = useMemo(() => {
     return Array.from(new Set(allBskMembers.map((s) => s.centre)));
@@ -219,10 +234,17 @@ export default function BaalSatsangPage() {
       </div>
 
       {/* Main Table */}
-      <SewadarTable 
-        data={filteredData} 
-        onDataRefresh={() => setTick((t) => t + 1)} 
-      />
+      {isLoading ? (
+        <div className="bg-white border border-[#D1D5DB] rounded p-12 flex flex-col items-center justify-center text-xs text-[#6B7280] gap-2 shadow-xs">
+          <Loader2 size={22} className="animate-spin text-[#7A1315]" />
+          <span>Loading Baal Satsang records from database...</span>
+        </div>
+      ) : (
+        <SewadarTable 
+          data={filteredData} 
+          onDataRefresh={fetchBskMembers} 
+        />
+      )}
     </div>
   );
 }
