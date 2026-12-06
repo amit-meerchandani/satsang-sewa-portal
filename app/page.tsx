@@ -3,10 +3,21 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Sewadar } from '@/lib/types';
 import { getLatestApprovalDate } from '@/data/mockSewadars';
+import { getSewadarExpiryInfo } from '@/lib/expiryUtils';
 import SewaTabs, { DashboardTab } from '@/components/dashboard/SewaTabs';
 import SewadarTable from '@/components/dashboard/SewadarTable';
 import { exportSewadarsToExcel } from '@/lib/exportToExcel';
-import { Search, RotateCcw, Filter, SlidersHorizontal, FileDown, Loader2 } from 'lucide-react';
+import {
+  Search,
+  RotateCcw,
+  Filter,
+  SlidersHorizontal,
+  FileDown,
+  Loader2,
+  AlertTriangle,
+  Clock,
+  CheckCircle2,
+} from 'lucide-react';
 
 export default function DashboardPage() {
   const [regularSewadars, setRegularSewadars] = useState<Sewadar[]>([]);
@@ -19,6 +30,7 @@ export default function DashboardPage() {
   const [selectedArea, setSelectedArea] = useState<string>('ALL');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  const [expiryFilter, setExpiryFilter] = useState<'ALL' | 'EXPIRING_SOON' | 'EXPIRED'>('ALL');
   const [isFilterOpen, setIsFilterOpen] = useState(true);
 
   const fetchSewadars = useCallback(async () => {
@@ -49,6 +61,20 @@ export default function DashboardPage() {
     };
   }, [regularSewadars]);
 
+  // Counts for Renewal & Expiry summary strip
+  const expiryCounts = useMemo(() => {
+    let expired = 0;
+    let expiringSoon = 0;
+    let active = 0;
+    for (const item of regularSewadars) {
+      const info = getSewadarExpiryInfo(item);
+      if (info.status === 'EXPIRED') expired++;
+      else if (info.status === 'EXPIRING_SOON') expiringSoon++;
+      else if (info.status === 'ACTIVE') active++;
+    }
+    return { expired, expiringSoon, active };
+  }, [regularSewadars]);
+
   const centres = useMemo(() => {
     return Array.from(new Set(regularSewadars.map((s) => s.centre)));
   }, [regularSewadars]);
@@ -61,6 +87,10 @@ export default function DashboardPage() {
     return regularSewadars.filter((item) => {
       if (activeTab !== 'ALL' && item.sewa !== activeTab) {
         return false;
+      }
+      if (expiryFilter !== 'ALL') {
+        const info = getSewadarExpiryInfo(item);
+        if (info.status !== expiryFilter) return false;
       }
       if (query.trim()) {
         const q = query.toLowerCase().trim();
@@ -83,7 +113,7 @@ export default function DashboardPage() {
       }
       return true;
     });
-  }, [regularSewadars, activeTab, query, selectedCentre, selectedArea, dateFrom, dateTo]);
+  }, [regularSewadars, activeTab, expiryFilter, query, selectedCentre, selectedArea, dateFrom, dateTo]);
 
   const handleResetFilters = () => {
     setQuery('');
@@ -91,15 +121,22 @@ export default function DashboardPage() {
     setSelectedArea('ALL');
     setDateFrom('');
     setDateTo('');
+    setExpiryFilter('ALL');
   };
 
   const isAnyFilterActive = Boolean(
-    query || selectedCentre !== 'ALL' || selectedArea !== 'ALL' || dateFrom || dateTo
+    query ||
+      selectedCentre !== 'ALL' ||
+      selectedArea !== 'ALL' ||
+      dateFrom ||
+      dateTo ||
+      expiryFilter !== 'ALL'
   );
 
   const handleExport = () => {
     const roleLabel = activeTab === 'ALL' ? 'All_Sewadars' : `${activeTab}_Records`;
-    exportSewadarsToExcel(filteredData, `Satsang_${roleLabel}`);
+    const expirySuffix = expiryFilter !== 'ALL' ? `_${expiryFilter}` : '';
+    exportSewadarsToExcel(filteredData, `Satsang_${roleLabel}${expirySuffix}`);
   };
 
   return (
@@ -119,6 +156,80 @@ export default function DashboardPage() {
           onTabChange={setActiveTab}
           counts={counts}
         />
+      </div>
+
+      {/* Renewal & Expiry Tracking Summary Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button
+          type="button"
+          onClick={() => setExpiryFilter(expiryFilter === 'EXPIRED' ? 'ALL' : 'EXPIRED')}
+          className={`p-3.5 rounded-lg border text-left transition-all flex items-center justify-between ${
+            expiryFilter === 'EXPIRED'
+              ? 'bg-rose-50 border-rose-500 ring-1 ring-rose-500'
+              : 'bg-white border-[#D1D5DB] hover:border-rose-300'
+          }`}
+        >
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-rose-700">
+              Expired / Renewal Overdue
+            </p>
+            <p className="text-xl font-extrabold text-[#111827] mt-0.5">{expiryCounts.expired}</p>
+            <p className="text-[11px] text-[#6B7280] mt-0.5">
+              {expiryFilter === 'EXPIRED' ? 'Click to show all' : 'Click to filter overdue'}
+            </p>
+          </div>
+          <span className="p-2.5 rounded-full bg-rose-100 text-rose-700">
+            <AlertTriangle size={18} />
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() =>
+            setExpiryFilter(expiryFilter === 'EXPIRING_SOON' ? 'ALL' : 'EXPIRING_SOON')
+          }
+          className={`p-3.5 rounded-lg border text-left transition-all flex items-center justify-between ${
+            expiryFilter === 'EXPIRING_SOON'
+              ? 'bg-amber-50 border-amber-500 ring-1 ring-amber-500'
+              : 'bg-white border-[#D1D5DB] hover:border-amber-300'
+          }`}
+        >
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+              Expiring in 90 Days
+            </p>
+            <p className="text-xl font-extrabold text-[#111827] mt-0.5">
+              {expiryCounts.expiringSoon}
+            </p>
+            <p className="text-[11px] text-[#6B7280] mt-0.5">
+              {expiryFilter === 'EXPIRING_SOON' ? 'Click to show all' : 'Click to filter upcoming'}
+            </p>
+          </div>
+          <span className="p-2.5 rounded-full bg-amber-100 text-amber-800">
+            <Clock size={18} />
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setExpiryFilter('ALL')}
+          className={`p-3.5 rounded-lg border text-left transition-all flex items-center justify-between ${
+            expiryFilter === 'ALL'
+              ? 'bg-white border-[#7A1315]/40'
+              : 'bg-white border-[#D1D5DB] hover:border-emerald-300'
+          }`}
+        >
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+              Active Valid Terms
+            </p>
+            <p className="text-xl font-extrabold text-[#111827] mt-0.5">{expiryCounts.active}</p>
+            <p className="text-[11px] text-[#6B7280] mt-0.5">More than 90 days remaining</p>
+          </div>
+          <span className="p-2.5 rounded-full bg-emerald-50 text-emerald-700">
+            <CheckCircle2 size={18} />
+          </span>
+        </button>
       </div>
 
       {/* Embedded Search & Filter Card */}
@@ -238,6 +349,15 @@ export default function DashboardPage() {
                 <strong className="text-[#7A1315]">
                   {activeTab === 'ALL' ? 'All Roles' : activeTab}
                 </strong>
+                {expiryFilter !== 'ALL' && (
+                  <>
+                    {' '}
+                    &bull;{' '}
+                    <strong className="text-[#7A1315]">
+                      {expiryFilter === 'EXPIRED' ? 'Expired / Overdue' : 'Expiring in 90 Days'}
+                    </strong>
+                  </>
+                )}
               </span>
               {isAnyFilterActive && (
                 <span className="text-[#7A1315] font-semibold">Active search filters applied</span>

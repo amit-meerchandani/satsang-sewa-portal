@@ -11,27 +11,33 @@ export async function POST(req: NextRequest) {
     let importedCount = 0;
     for (const item of records) {
       const { history, ...sewadarData } = item;
-      await prisma.sewadar.create({
+
+      // 1. Create the Sewadar record first (single HTTP query, no implicit transaction)
+      const created = await prisma.sewadar.create({
         data: {
           ...sewadarData,
           idNo: String(sewadarData.idNo).trim().toUpperCase(),
-          history: {
-            create: Array.isArray(history)
-              ? history.map((h: Record<string, string>) => ({
-                  centre: h.centre || '',
-                  area: h.area || '',
-                  designation: h.designation || 'SK',
-                  status: h.status || 'Appointed',
-                  letterId: h.letterId || 'N/A',
-                  dateOfApproval: h.dateOfApproval || h.fromDate || '',
-                  fromDate: h.fromDate || '',
-                  tillDate: h.tillDate || '-',
-                  remarks: h.remarks || '',
-                }))
-              : [],
-          },
         },
       });
+
+      // 2. Insert history records sequentially if provided
+      if (Array.isArray(history) && history.length > 0) {
+        await prisma.historyRecord.createMany({
+          data: history.map((h: Record<string, string>) => ({
+            sewadarSrNo: created.srNo,
+            centre: h.centre || '',
+            area: h.area || '',
+            designation: h.designation || 'SK',
+            status: h.status || 'Appointed',
+            letterId: h.letterId || 'N/A',
+            dateOfApproval: h.dateOfApproval || h.fromDate || '',
+            fromDate: h.fromDate || '',
+            tillDate: h.tillDate || '-',
+            remarks: h.remarks || '',
+          })),
+        });
+      }
+
       importedCount++;
     }
 

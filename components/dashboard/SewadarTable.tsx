@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Sewadar, SewaRole, HistoryRecord } from '@/lib/types';
 import { getLatestApprovalDate } from '@/data/mockSewadars';
 import EditSewadarModal from './EditSewadarModal';
+import { getSewadarExpiryInfo } from '@/lib/expiryUtils';
 import {
   Plus,
   Minus,
@@ -180,7 +181,7 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
   return (
     <>
       <div className="bg-white border border-[#D1D5DB] rounded shadow-xs overflow-x-auto">
-        <table className="w-full text-left border-collapse min-w-[960px]">
+        <table className="w-full text-left border-collapse min-w-[1060px]">
           <thead>
             <tr className="bg-[#ECECEC] border-b border-[#D1D5DB] text-[#1F2937] text-[11px] font-bold uppercase tracking-wider">
               <th className="py-3 px-2.5 w-12 text-center"></th>
@@ -193,6 +194,7 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
               <th className="py-3 px-2.5">AREA</th>
               <th className="py-3 px-2.5 w-20 text-center">SEWA</th>
               <th className="py-3 px-2.5 w-36">DATE OF APPROVAL</th>
+              <th className="py-3 px-2.5 w-36">VALID TILL</th>
               <th className="py-3 px-2.5 w-20 text-center">ACTIONS</th>
             </tr>
           </thead>
@@ -201,6 +203,7 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
               const isExpanded = expandedSrNos.includes(sewadar.srNo);
               const isAddingHistory = addingHistorySrNo === sewadar.srNo;
               const latestApprovalDate = getLatestApprovalDate(sewadar);
+              const expiryInfo = getSewadarExpiryInfo(sewadar);
 
               return (
                 <React.Fragment key={sewadar.srNo}>
@@ -239,6 +242,21 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
                     <td className="py-3 px-2.5 font-semibold text-[#1F2937]">
                       {latestApprovalDate}
                     </td>
+                    <td className="py-3 px-2.5">
+                      <div className="flex flex-col gap-0.5">
+                        <span className="font-semibold text-[#1F2937]">{expiryInfo.tillDate}</span>
+                        {expiryInfo.status === 'EXPIRED' && (
+                          <span className="inline-block w-fit px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                            {expiryInfo.label}
+                          </span>
+                        )}
+                        {expiryInfo.status === 'EXPIRING_SOON' && (
+                          <span className="inline-block w-fit px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                            {expiryInfo.label}
+                          </span>
+                        )}
+                      </div>
+                    </td>
                     <td className="py-3 px-2.5 text-center">
                       <button
                         onClick={() => setEditingSewadar(sewadar)}
@@ -253,7 +271,7 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
                   {/* Expanded Accordion Section */}
                   {isExpanded && (
                     <tr className="bg-[#F6F6F6]">
-                      <td colSpan={11} className="p-2.5 sm:p-5 border-b border-[#D1D5DB]">
+                      <td colSpan={12} className="p-2.5 sm:p-5 border-b border-[#D1D5DB]">
                         <div className="space-y-4">
                           {/* TOP SECTION: 75% Personal Details (with Photo) & 25% Sewa Details */}
                           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">

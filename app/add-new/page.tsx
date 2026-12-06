@@ -4,7 +4,15 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { SewaRole, HistoryRecord } from '@/lib/types';
+import { validateSewadarPayload } from '@/lib/validation';
 import { UserPlus, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
+
+function addFiveYears(isoDate: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return '';
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const next = new Date(Date.UTC(y + 5, m - 1, d));
+  return next.toISOString().split('T')[0];
+}
 
 export default function AddNewSewadarPage() {
   const router = useRouter();
@@ -28,19 +36,35 @@ export default function AddNewSewadarPage() {
   // Initial History Appointment Fields
   const [letterId, setLetterId] = useState('');
   const [dateOfApproval, setDateOfApproval] = useState('');
+  const [fromDate, setFromDate] = useState('');
+  const [tillDate, setTillDate] = useState('');
   const [historyStatus, setHistoryStatus] = useState<HistoryRecord['status']>('Appointed');
   const [remarks, setRemarks] = useState('');
 
+  const handleJoiningDateChange = (val: string) => {
+    setDateOfJoining(val);
+    if (!dateOfApproval) setDateOfApproval(val);
+    if (!fromDate) {
+      setFromDate(val);
+      if (!tillDate) setTillDate(addFiveYears(val));
+    }
+  };
+
+  const handleFromDateChange = (val: string) => {
+    setFromDate(val);
+    if (val && (!tillDate || tillDate <= val)) {
+      setTillDate(addFiveYears(val));
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!idNo.trim() || !name.trim() || !centre.trim() || !area.trim()) return;
-
     setErrorMsg('');
-    setIsSubmitting(true);
 
     const category = sewa === 'BSK' ? 'Baal Satsang' : 'Regular';
     const currentYear = new Date().getFullYear();
-    const today = new Date().toISOString().split('T')[0];
+    const effectiveFrom = fromDate || dateOfJoining;
+    const effectiveApproval = dateOfApproval || effectiveFrom;
 
     const payload = {
       idNo: idNo.trim().toUpperCase(),
@@ -51,22 +75,22 @@ export default function AddNewSewadarPage() {
       area: area.trim(),
       sewa,
       category,
-      dateOfJoining: dateOfJoining || today,
-      beasId: beasId.trim() || `B-${Math.floor(10000 + Math.random() * 90000)}`,
+      dateOfJoining,
+      beasId: beasId.trim(),
       gender: 'Male',
-      dob: '1985-01-01',
-      age: 41,
-      fatherName: '-',
-      motherName: '-',
+      dob: '',
+      age: null,
+      fatherName: '',
+      motherName: '',
       marriageStatus: 'Married',
-      aadharNumber: 'XXXX-XXXX-0000',
-      address: `${centre.trim()}, ${area.trim()}, Rajasthan`,
-      phone: phone.trim() || '+91 98000 00000',
-      email: email.trim() || 'member@example.com',
-      initiationDate: dateOfJoining || today,
+      aadharNumber: '',
+      address: '',
+      phone: phone.trim(),
+      email: email.trim(),
+      initiationDate: '',
       status: 'Active',
-      qualification: 'Graduate',
-      profession: 'Private Sector',
+      qualification: '',
+      profession: '',
       retirementDate: '-',
       remarks: remarks.trim() || 'Initial appointment record created.',
       history: [
@@ -76,13 +100,21 @@ export default function AddNewSewadarPage() {
           designation: sewa,
           status: historyStatus,
           letterId: letterId.trim() || `SCI/RAJ/${currentYear}/001`,
-          dateOfApproval: dateOfApproval || dateOfJoining || today,
-          fromDate: dateOfJoining || today,
-          tillDate: new Date(new Date().setFullYear(currentYear + 5)).toISOString().split('T')[0],
+          dateOfApproval: effectiveApproval,
+          fromDate: effectiveFrom,
+          tillDate,
           remarks: remarks.trim() || 'Appointed for 5 Years by SCI',
         },
       ],
     };
+
+    const validationError = validateSewadarPayload(payload, { isCreate: true });
+    if (validationError) {
+      setErrorMsg(validationError);
+      return;
+    }
+
+    setIsSubmitting(true);
 
     try {
       const res = await fetch('/api/sewadars', {
@@ -150,9 +182,14 @@ export default function AddNewSewadarPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="bg-white border border-[#D1D5DB] rounded shadow-xs p-6 space-y-5 text-xs">
+      <form
+        onSubmit={handleSubmit}
+        className="bg-white border border-[#D1D5DB] rounded shadow-xs p-6 space-y-5 text-xs"
+      >
         <div className="border-b border-[#E5E7EB] pb-2">
-          <h2 className="font-bold text-[#7A1315] uppercase tracking-wider">1. Core Sewadar Details</h2>
+          <h2 className="font-bold text-[#7A1315] uppercase tracking-wider">
+            1. Core Sewadar Details
+          </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -257,7 +294,7 @@ export default function AddNewSewadarPage() {
               type="date"
               required
               value={dateOfJoining}
-              onChange={(e) => setDateOfJoining(e.target.value)}
+              onChange={(e) => handleJoiningDateChange(e.target.value)}
               className="w-full px-3 py-2 border border-[#D1D5DB] rounded focus:outline-none focus:border-[#7A1315] text-[#1F2937] bg-white"
             />
           </div>
@@ -265,17 +302,30 @@ export default function AddNewSewadarPage() {
           <div>
             <label className="block font-semibold text-[#374151] mb-1.5">Phone Number</label>
             <input
-              type="text"
-              placeholder="+91 98290 XXXXX"
+              type="tel"
+              placeholder="+91 98290 12345"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
+              className="w-full px-3 py-2 border border-[#D1D5DB] rounded focus:outline-none focus:border-[#7A1315] text-[#1F2937]"
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <label className="block font-semibold text-[#374151] mb-1.5">Email Address</label>
+            <input
+              type="email"
+              placeholder="sewadar@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               className="w-full px-3 py-2 border border-[#D1D5DB] rounded focus:outline-none focus:border-[#7A1315] text-[#1F2937]"
             />
           </div>
         </div>
 
         <div className="border-b border-[#E5E7EB] pb-2 pt-2">
-          <h2 className="font-bold text-[#7A1315] uppercase tracking-wider">2. Initial Appointment Log</h2>
+          <h2 className="font-bold text-[#7A1315] uppercase tracking-wider">
+            2. Initial Appointment Log
+          </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -291,17 +341,7 @@ export default function AddNewSewadarPage() {
           </div>
 
           <div>
-            <label className="block font-semibold text-[#374151] mb-1.5">Date of Approval</label>
-            <input
-              type="date"
-              value={dateOfApproval}
-              onChange={(e) => setDateOfApproval(e.target.value)}
-              className="w-full px-3 py-2 border border-[#D1D5DB] rounded focus:outline-none focus:border-[#7A1315] text-[#1F2937] bg-white"
-            />
-          </div>
-
-          <div>
-            <label className="block font-semibold text-[#374151] mb-1.5">Appointment Status</label>
+            <label className="block font-semibold text-[#374151] mb-1.5">Appointment Status *</label>
             <select
               value={historyStatus}
               onChange={(e) => setHistoryStatus(e.target.value as HistoryRecord['status'])}
@@ -312,6 +352,40 @@ export default function AddNewSewadarPage() {
               <option value="Completed">Completed</option>
               <option value="Under Review">Under Review</option>
             </select>
+          </div>
+
+          <div>
+            <label className="block font-semibold text-[#374151] mb-1.5">Date of Approval *</label>
+            <input
+              type="date"
+              required
+              value={dateOfApproval}
+              onChange={(e) => setDateOfApproval(e.target.value)}
+              className="w-full px-3 py-2 border border-[#D1D5DB] rounded focus:outline-none focus:border-[#7A1315] text-[#1F2937] bg-white"
+            />
+          </div>
+
+          <div>
+            <label className="block font-semibold text-[#374151] mb-1.5">From Date *</label>
+            <input
+              type="date"
+              required
+              value={fromDate}
+              onChange={(e) => handleFromDateChange(e.target.value)}
+              className="w-full px-3 py-2 border border-[#D1D5DB] rounded focus:outline-none focus:border-[#7A1315] text-[#1F2937] bg-white"
+            />
+          </div>
+
+          <div>
+            <label className="block font-semibold text-[#374151] mb-1.5">Valid Till Date *</label>
+            <input
+              type="date"
+              required
+              min={fromDate || undefined}
+              value={tillDate}
+              onChange={(e) => setTillDate(e.target.value)}
+              className="w-full px-3 py-2 border border-[#D1D5DB] rounded focus:outline-none focus:border-[#7A1315] text-[#1F2937] bg-white"
+            />
           </div>
         </div>
 

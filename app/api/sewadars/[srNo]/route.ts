@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import cloudinary, { extractCloudinaryPublicId } from '@/lib/cloudinary';
+import { validateSewadarPayload } from '@/lib/validation';
 
 export async function PUT(
   req: NextRequest,
@@ -14,6 +16,12 @@ export async function PUT(
     }
 
     const body = await req.json();
+
+    const validationError = validateSewadarPayload(body, { isCreate: false });
+    if (validationError) {
+      return NextResponse.json({ error: validationError }, { status: 400 });
+    }
+
     const { history } = body;
 
     const updateData: Record<string, unknown> = {};
@@ -30,7 +38,31 @@ export async function PUT(
     }
     if (body.dateOfJoining !== undefined) updateData.dateOfJoining = body.dateOfJoining;
     if (body.beasId !== undefined) updateData.beasId = body.beasId;
-    if (body.photoUrl !== undefined) updateData.photoUrl = body.photoUrl;
+
+    // Handle photo update or explicit removal (null / "")
+    if (body.photoUrl !== undefined) {
+      const nextPhotoUrl =
+        typeof body.photoUrl === 'string' && body.photoUrl.trim() !== ''
+          ? body.photoUrl.trim()
+          : null;
+
+      if (nextPhotoUrl === null) {
+        const existing = await prisma.sewadar
+          .findUnique({
+            where: { srNo: numericSrNo },
+            select: { photoUrl: true },
+          })
+          .catch(() => null);
+
+        const oldPublicId = extractCloudinaryPublicId(existing?.photoUrl);
+        if (oldPublicId) {
+          await cloudinary.uploader.destroy(oldPublicId).catch(() => {});
+        }
+      }
+
+      updateData.photoUrl = nextPhotoUrl;
+    }
+
     if (body.gender !== undefined) updateData.gender = body.gender;
     if (body.dob !== undefined) updateData.dob = body.dob;
     if (body.age !== undefined) {
@@ -55,31 +87,39 @@ export async function PUT(
     if (body.retirementDate !== undefined) updateData.retirementDate = body.retirementDate;
     if (body.remarks !== undefined) updateData.remarks = body.remarks;
 
-    const historyPayload = Array.isArray(history)
-      ? {
-          history: {
-            deleteMany: {},
-            create: history.map((h: Record<string, string>) => ({
-              centre: h.centre || '',
-              area: h.area || '',
-              designation: h.designation || 'SK',
-              status: h.status || 'Appointed',
-              letterId: h.letterId || 'N/A',
-              dateOfApproval: h.dateOfApproval || h.fromDate || '',
-              fromDate: h.fromDate || '',
-              tillDate: h.tillDate || '-',
-              remarks: h.remarks || '',
-            })),
-          },
-        }
-      : {};
-
-    const updated = await prisma.sewadar.update({
+    // 1. Update scalar Sewadar fields (single HTTP query, no transaction)
+    await prisma.sewadar.update({
       where: { srNo: numericSrNo },
-      data: {
-        ...updateData,
-        ...historyPayload,
-      },
+      data: updateData,
+    });
+
+    // 2. Replace HistoryRecords sequentially without nested relation transactions
+    if (Array.isArray(history)) {
+      await prisma.historyRecord.deleteMany({
+        where: { sewadarSrNo: numericSrNo },
+      });
+
+      if (history.length > 0) {
+        await prisma.historyRecord.createMany({
+          data: history.map((h: Record<string, string>) => ({
+            sewadarSrNo: numericSrNo,
+            centre: h.centre || '',
+            area: h.area || '',
+            designation: h.designation || 'SK',
+            status: h.status || 'Appointed',
+            letterId: h.letterId || 'N/A',
+            dateOfApproval: h.dateOfApproval || h.fromDate || '',
+            fromDate: h.fromDate || '',
+            tillDate: h.tillDate || '-',
+            remarks: h.remarks || '',
+          })),
+        });
+      }
+    }
+
+    // 3. Fetch and return the updated Sewadar with sorted history
+    const updated = await prisma.sewadar.findUnique({
+      where: { srNo: numericSrNo },
       include: {
         history: { orderBy: { dateOfApproval: 'desc' } },
       },

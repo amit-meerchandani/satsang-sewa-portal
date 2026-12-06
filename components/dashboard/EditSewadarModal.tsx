@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Sewadar, SewaRole, HistoryRecord } from '@/lib/types';
-import { X, Edit3, Plus, History } from 'lucide-react';
+import { X, Edit3, Plus, History, Camera, Trash2, Loader2, User } from 'lucide-react';
 
 interface EditSewadarModalProps {
   sewadar: Sewadar | null;
@@ -18,6 +18,10 @@ export default function EditSewadarModal({
   onSave,
 }: EditSewadarModalProps) {
   if (!isOpen || !sewadar) return null;
+
+  // Profile Photo (Cloudinary URL)
+  const [photoUrl, setPhotoUrl] = useState<string>(sewadar.photoUrl || '');
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState<boolean>(false);
 
   // Basic Information
   const [name, setName] = useState(sewadar.name);
@@ -59,8 +63,41 @@ export default function EditSewadarModal({
   const [histTillDate, setHistTillDate] = useState('');
   const [histRemarks, setHistRemarks] = useState('Extension for 5 Years');
 
+  const handlePhotoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingPhoto(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      if (photoUrl) {
+        formData.append('oldUrl', photoUrl);
+      }
+
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Failed to upload photo.');
+        return;
+      }
+
+      setPhotoUrl(data.url);
+    } catch {
+      alert('Network error while uploading photo.');
+    } finally {
+      setIsUploadingPhoto(false);
+      e.target.value = '';
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isUploadingPhoto) return;
 
     let updatedHistory = [...sewadar.history];
 
@@ -82,6 +119,7 @@ export default function EditSewadarModal({
 
     const updated: Sewadar = {
       ...sewadar,
+      photoUrl: photoUrl.trim() || undefined,
       idNo: idNo.trim().toUpperCase(),
       name: name.trim(),
       beasId: beasId.trim(),
@@ -134,6 +172,68 @@ export default function EditSewadarModal({
         </div>
 
         <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 overflow-y-auto text-xs flex-1">
+          {/* Profile Photo Upload / Change Card */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-3.5 rounded-lg bg-[#FAFAFA] border border-[#E5E7EB]">
+            {photoUrl ? (
+              <img
+                src={photoUrl}
+                alt={sewadar.name}
+                className="w-20 h-24 object-cover rounded border border-[#D1D5DB] flex-shrink-0"
+              />
+            ) : (
+              <div className="w-20 h-24 rounded bg-[#EFEFEF] border border-dashed border-[#D1D5DB] flex flex-col items-center justify-center text-[#6B7280] flex-shrink-0">
+                <User size={20} className="text-[#7A1315] mb-1" />
+                <span className="text-[10px] font-semibold">No Photo</span>
+              </div>
+            )}
+
+            <div className="space-y-1.5 flex-1">
+              <p className="font-bold text-[#1F2937]">Sewadar Profile Photo</p>
+              <p className="text-[11px] text-[#6B7280]">
+                Upload JPG, PNG, or WebP (max 4 MB). Automatically centered &amp; cropped to passport ratio.
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <label
+                  className={`cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-bold border transition-colors ${
+                    isUploadingPhoto
+                      ? 'bg-gray-100 text-gray-500 border-gray-300 cursor-not-allowed'
+                      : 'bg-[#F8EBEB] text-[#7A1315] border-[#7A1315]/25 hover:bg-[#7A1315] hover:text-white'
+                  }`}
+                >
+                  {isUploadingPhoto ? (
+                    <>
+                      <Loader2 size={13} className="animate-spin" />
+                      <span>Uploading...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Camera size={13} />
+                      <span>{photoUrl ? 'Change Photo' : 'Upload Photo'}</span>
+                    </>
+                  )}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={isUploadingPhoto}
+                    onChange={handlePhotoFileChange}
+                    className="hidden"
+                  />
+                </label>
+
+                {photoUrl && !isUploadingPhoto && (
+                  <button
+                    type="button"
+                    onClick={() => setPhotoUrl('')}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors"
+                  >
+                    <Trash2 size={12} />
+                    <span>Remove</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
           {/* Section 1: Personal Dossier */}
           <div className="space-y-3">
             <h4 className="font-bold text-[#7A1315] uppercase tracking-wider pb-1 border-b border-[#E5E7EB]">
@@ -500,9 +600,10 @@ export default function EditSewadarModal({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded font-semibold bg-[#7A1315] text-white hover:bg-[#630f11] shadow-xs transition-colors"
+              disabled={isUploadingPhoto}
+              className="px-5 py-2 rounded font-semibold bg-[#7A1315] text-white hover:bg-[#630f11] shadow-xs transition-colors disabled:opacity-50"
             >
-              Save Dossier Changes
+              {isUploadingPhoto ? 'Uploading Photo...' : 'Save Dossier Changes'}
             </button>
           </div>
         </form>
