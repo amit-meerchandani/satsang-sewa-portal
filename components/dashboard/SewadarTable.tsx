@@ -5,6 +5,7 @@ import { Sewadar, SewaRole, HistoryRecord } from '@/lib/types';
 import { getLatestApprovalDate } from '@/data/mockSewadars';
 import EditSewadarModal from './EditSewadarModal';
 import { getSewadarExpiryInfo } from '@/lib/expiryUtils';
+import { validateHistoryEntry } from '@/lib/validation';
 import {
   Plus,
   Minus,
@@ -58,8 +59,9 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updatedSewadar),
       });
+      const responseData = await res.json().catch(() => ({}));
       if (!res.ok) {
-        alert('Failed to save changes to the database.');
+        alert(responseData.error || 'Failed to save changes to the database.');
         return;
       }
       onDataRefresh();
@@ -90,8 +92,6 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
   };
 
   const handleSaveNewHistoryLog = async (sewadar: Sewadar) => {
-    if (!newLogCentre.trim() || !newLogFromDate) return;
-
     const newRecord: HistoryRecord = {
       id: `h-${sewadar.srNo}-${Date.now()}`,
       centre: newLogCentre.trim(),
@@ -104,6 +104,12 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
       tillDate: newLogTillDate || '-',
       remarks: newLogRemarks.trim() || 'No remarks',
     };
+
+    const validationError = validateHistoryEntry(newRecord, true);
+    if (validationError) {
+      alert(validationError);
+      return;
+    }
 
     setAddingHistorySrNo(null);
     await persistSewadarUpdate({
@@ -127,19 +133,29 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
   };
 
   const handleSaveEditHistory = async (sewadar: Sewadar, historyId: string) => {
+    const editedEntry = {
+      centre: editLogCentre.trim(),
+      area: editLogArea.trim(),
+      designation: editLogDesignation,
+      status: editLogStatus,
+      letterId: editLogLetterId.trim(),
+      dateOfApproval: editLogApprovalDate,
+      fromDate: editLogFromDate,
+      tillDate: editLogTillDate,
+      remarks: editLogRemarks.trim(),
+    };
+
+    const validationError = validateHistoryEntry(editedEntry, false);
+    if (validationError) {
+      alert(validationError);
+      return;
+    }
+
     const updatedHistory = sewadar.history.map((h) =>
       h.id === historyId
         ? {
             ...h,
-            centre: editLogCentre.trim(),
-            area: editLogArea.trim(),
-            designation: editLogDesignation,
-            status: editLogStatus,
-            letterId: editLogLetterId.trim(),
-            dateOfApproval: editLogApprovalDate,
-            fromDate: editLogFromDate,
-            tillDate: editLogTillDate,
-            remarks: editLogRemarks.trim(),
+            ...editedEntry,
           }
         : h
     );
@@ -615,9 +631,10 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
                                     />
                                   </div>
                                   <div>
-                                    <label className="block font-bold text-[#1F2937] mb-1">Till</label>
+                                    <label className="block font-bold text-[#1F2937] mb-1">Till *</label>
                                     <input
                                       type="date"
+                                      min={newLogFromDate || undefined}
                                       value={newLogTillDate}
                                       onChange={(e) => setNewLogTillDate(e.target.value)}
                                       className="w-full px-2.5 py-1.5 border border-[#D1D5DB] rounded bg-white text-[#111827] font-medium"
@@ -750,6 +767,7 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
                                           <td className="py-2 px-2">
                                             <input
                                               type="date"
+                                              min={editLogFromDate || undefined}
                                               value={editLogTillDate}
                                               onChange={(e) => setEditLogTillDate(e.target.value)}
                                               className="px-1.5 py-1 border border-[#D1D5DB] rounded text-xs text-[#111827] bg-white font-medium"
@@ -870,7 +888,7 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
               );
             })}
           </tbody>
-        </table>
+        </table>  
       </div>
 
       {/* Edit Sewadar Modal */}

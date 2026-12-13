@@ -1,5 +1,5 @@
 const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
-const PHONE_REGEX = /^(\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}$/;
+const PHONE_REGEX = /^[\d+\s()-]{7,16}$/;
 const AADHAR_REGEX = /^(\d{4}[\s-]?\d{4}[\s-]?\d{4}|XXXX-XXXX-\d{4})$/i;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -30,29 +30,33 @@ export function validateHistoryEntry(
   if (!entry.centre?.trim()) return 'History entry Centre is required.';
   if (!entry.area?.trim()) return 'History entry Area is required.';
 
-  if (entry.dateOfApproval && !isValidIsoDate(entry.dateOfApproval)) {
-    return 'Date of Approval must be a valid YYYY-MM-DD calendar date.';
-  }
-
-  if (!entry.fromDate || !isValidIsoDate(entry.fromDate)) {
-    return 'Appointment From Date is required and must be a valid date.';
-  }
-
-  const needsTill =
-    requireTillDate || entry.status === 'Appointed' || entry.status === 'Extension';
-
-  if (needsTill) {
-    if (!entry.tillDate || !isValidIsoDate(entry.tillDate)) {
-      return 'Valid Till Date is required for Appointed / Extension records.';
+  // Allow legacy numeric Excel serials on existing records, but validate any YYYY-MM-DD string
+  if (entry.dateOfApproval && entry.dateOfApproval !== '-' && !/^\d+$/.test(entry.dateOfApproval)) {
+    if (!isValidIsoDate(entry.dateOfApproval)) {
+      return 'Date of Approval must be a valid YYYY-MM-DD calendar date.';
     }
-    if (entry.tillDate <= entry.fromDate) {
+  }
+
+  if (entry.fromDate && entry.fromDate !== '-' && !/^\d+$/.test(entry.fromDate)) {
+    if (!isValidIsoDate(entry.fromDate)) {
+      return 'Appointment From Date must be a valid YYYY-MM-DD calendar date.';
+    }
+  } else if (requireTillDate) {
+    return 'Appointment From Date is required.';
+  }
+
+  if (requireTillDate) {
+    if (!entry.tillDate || !isValidIsoDate(entry.tillDate)) {
+      return 'Valid Till Date is required for new Appointed / Extension records.';
+    }
+    if (entry.fromDate && isValidIsoDate(entry.fromDate) && entry.tillDate <= entry.fromDate) {
       return 'Valid Till Date must be strictly after From Date.';
     }
-  } else if (entry.tillDate && entry.tillDate !== '-') {
+  } else if (entry.tillDate && entry.tillDate !== '-' && !/^\d+$/.test(entry.tillDate)) {
     if (!isValidIsoDate(entry.tillDate)) {
       return 'Valid Till Date must be a valid YYYY-MM-DD calendar date.';
     }
-    if (entry.tillDate <= entry.fromDate) {
+    if (entry.fromDate && isValidIsoDate(entry.fromDate) && entry.tillDate <= entry.fromDate) {
       return 'Valid Till Date must be strictly after From Date.';
     }
   }
@@ -101,22 +105,23 @@ export function validateSewadarPayload(
     if (!String(data.area || '').trim()) return 'Area is required.';
   }
 
-  if (options.isCreate || data.dateOfJoining !== undefined) {
+  if (options.isCreate) {
     if (!isValidIsoDate(data.dateOfJoining)) {
       return 'Date of Joining is required and must be a valid YYYY-MM-DD date.';
     }
+  } else if (data.dateOfJoining && data.dateOfJoining !== '-' && !/^\d+$/.test(data.dateOfJoining)) {
+    if (!isValidIsoDate(data.dateOfJoining)) {
+      return 'Date of Joining must be a valid YYYY-MM-DD date.';
+    }
   }
 
-  if (data.dob && data.dob.trim() !== '') {
+  if (data.dob && data.dob.trim() !== '' && data.dob.trim() !== '-') {
     if (!isValidIsoDate(data.dob)) {
       return 'Date of Birth must be a valid YYYY-MM-DD date.';
     }
     const today = new Date().toISOString().split('T')[0];
     if (data.dob >= today) {
       return 'Date of Birth must be in the past.';
-    }
-    if (data.dateOfJoining && isValidIsoDate(data.dateOfJoining) && data.dateOfJoining <= data.dob) {
-      return 'Date of Joining must be after Date of Birth.';
     }
   }
 
@@ -127,22 +132,15 @@ export function validateSewadarPayload(
     }
   }
 
-  if (data.initiationDate && data.initiationDate.trim() !== '') {
+  if (data.initiationDate && data.initiationDate.trim() !== '' && data.initiationDate.trim() !== '-') {
     if (!isValidIsoDate(data.initiationDate)) {
       return 'Initiation Date must be a valid YYYY-MM-DD date.';
-    }
-    if (
-      data.dateOfJoining &&
-      isValidIsoDate(data.dateOfJoining) &&
-      data.dateOfJoining < data.initiationDate
-    ) {
-      return 'Date of Joining cannot be earlier than Initiation Date.';
     }
   }
 
   if (data.phone && data.phone.trim() !== '' && data.phone.trim() !== '-') {
     if (!PHONE_REGEX.test(data.phone.trim())) {
-      return 'Phone Number must be a valid 10-digit Indian mobile number (e.g. +91 98290 12345).';
+      return 'Phone Number must be 7 to 16 digits (e.g. +91 98290 12345 or 82337-05900).';
     }
   }
 
@@ -160,7 +158,7 @@ export function validateSewadarPayload(
 
   if (Array.isArray(data.history)) {
     for (let i = 0; i < data.history.length; i++) {
-      const histError = validateHistoryEntry(data.history[i], false);
+      const histError = validateHistoryEntry(data.history[i], options.isCreate ?? false);
       if (histError) {
         return `History row #${i + 1}: ${histError}`;
       }
