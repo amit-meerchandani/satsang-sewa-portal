@@ -68,22 +68,26 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main View Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto pt-14 md:pt-0">
-        {/* Top Bar for Desktop */}
-        <header className="hidden md:flex h-14 bg-white border-b border-[#E5E7EB] px-8 items-center justify-between sticky top-0 z-20">
-          <div>
-            <h2 className="text-base font-semibold text-[#1F2937]">Records Overview</h2>
+        {/* Responsive Top Bar */}
+        <header className="flex h-14 bg-white border-b border-[#E5E7EB] px-4 md:px-8 items-center justify-between sticky top-0 z-20">
+          {/* Left: Page Title */}
+          <div className="min-w-0">
+            <h2 className="text-sm md:text-base font-semibold text-[#1F2937] truncate">
+              Records Overview
+            </h2>
           </div>
 
-          <div className="relative" ref={menuRef}>
+          {/* Right: User Dropdown (works on both mobile & desktop) */}
+          <div className="relative flex-shrink-0" ref={menuRef}>
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs font-semibold text-[#374151] hover:bg-[#F8EBEB] hover:text-[#7A1315] transition-colors"
+              className="flex items-center gap-2 px-2 py-1.5 rounded-md text-xs font-semibold text-[#374151] hover:bg-[#F8EBEB] hover:text-[#7A1315] transition-colors"
             >
-              <span className="w-6 h-6 rounded-full bg-[#F8EBEB] text-[#7A1315] border border-[#7A1315]/20 flex items-center justify-center">
+              <span className="w-7 h-7 md:w-6 md:h-6 rounded-full bg-[#F8EBEB] text-[#7A1315] border border-[#7A1315]/20 flex items-center justify-center">
                 <UserIcon size={13} />
               </span>
-              <span>{user?.fullName || 'Account'}</span>
+              <span className="hidden sm:inline">{user?.fullName || 'Account'}</span>
               <ChevronDown
                 size={14}
                 className={`text-[#6B7280] transition-transform ${menuOpen ? 'rotate-180' : ''}`}
