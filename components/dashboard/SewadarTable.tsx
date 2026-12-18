@@ -6,6 +6,7 @@ import { getLatestApprovalDate } from '@/data/mockSewadars';
 import EditSewadarModal from './EditSewadarModal';
 import { getSewadarExpiryInfo } from '@/lib/expiryUtils';
 import { validateHistoryEntry } from '@/lib/validation';
+import { formatDateDMY, toIsoDate } from '@/lib/dateFormat';
 import {
   Plus,
   Minus,
@@ -126,9 +127,9 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
     setEditLogDesignation(record.designation);
     setEditLogStatus(record.status);
     setEditLogLetterId(record.letterId);
-    setEditLogApprovalDate(record.dateOfApproval || record.fromDate);
-    setEditLogFromDate(record.fromDate);
-    setEditLogTillDate(record.tillDate);
+    setEditLogApprovalDate(toIsoDate(record.dateOfApproval || record.fromDate));
+    setEditLogFromDate(toIsoDate(record.fromDate));
+    setEditLogTillDate(toIsoDate(record.tillDate));
     setEditLogRemarks(record.remarks);
   };
 
@@ -141,7 +142,7 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
       letterId: editLogLetterId.trim(),
       dateOfApproval: editLogApprovalDate,
       fromDate: editLogFromDate,
-      tillDate: editLogTillDate,
+      tillDate: editLogTillDate || '-',
       remarks: editLogRemarks.trim(),
     };
 
@@ -256,11 +257,13 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
                       </span>
                     </td>
                     <td className="py-3 px-2.5 font-semibold text-[#1F2937]">
-                      {latestApprovalDate}
+                      {formatDateDMY(latestApprovalDate)}
                     </td>
                     <td className="py-3 px-2.5">
                       <div className="flex flex-col gap-0.5">
-                        <span className="font-semibold text-[#1F2937]">{expiryInfo.tillDate}</span>
+                        <span className="font-semibold text-[#1F2937]">
+                          {formatDateDMY(expiryInfo.tillDate)}
+                        </span>
                         {expiryInfo.status === 'EXPIRED' && (
                           <span className="inline-block w-fit px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                             {expiryInfo.label}
@@ -364,7 +367,7 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
                                       DOB & Age
                                     </span>
                                     <p className="font-semibold text-[#111827] mt-1">
-                                      {sewadar.dob || '-'}{' '}
+                                      {formatDateDMY(sewadar.dob)}{' '}
                                       {sewadar.age ? (
                                         <span className="text-[#4B5563] font-medium">
                                           ({sewadar.age} yrs)
@@ -455,7 +458,7 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
                                     Initiation Date
                                   </span>
                                   <p className="font-bold text-[#111827] mt-0.5">
-                                    {sewadar.initiationDate || '-'}
+                                    {formatDateDMY(sewadar.initiationDate)}
                                   </p>
                                 </div>
 
@@ -503,7 +506,7 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
                                       Joining Date
                                     </span>
                                     <p className="font-bold text-[#111827] mt-0.5">
-                                      {sewadar.dateOfJoining}
+                                      {formatDateDMY(sewadar.dateOfJoining)}
                                     </p>
                                   </div>
                                   <div className="p-2.5 rounded bg-[#FAFAFA] border border-[#E5E7EB]">
@@ -511,7 +514,7 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
                                       Retirement Date
                                     </span>
                                     <p className="font-bold text-[#111827] mt-0.5">
-                                      {sewadar.retirementDate || '-'}
+                                      {formatDateDMY(sewadar.retirementDate)}
                                     </p>
                                   </div>
                                 </div>
@@ -831,13 +834,13 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
                                           {record.letterId}
                                         </td>
                                         <td className="py-2.5 px-3 font-bold text-[#7A1315]">
-                                          {record.dateOfApproval || record.fromDate}
+                                          {formatDateDMY(record.dateOfApproval || record.fromDate)}
                                         </td>
                                         <td className="py-2.5 px-3 font-semibold text-[#111827]">
-                                          {record.fromDate}
+                                          {formatDateDMY(record.fromDate)}
                                         </td>
                                         <td className="py-2.5 px-3 font-semibold text-[#111827]">
-                                          {record.tillDate}
+                                          {formatDateDMY(record.tillDate)}
                                         </td>
                                         <td className="py-2.5 px-3 font-medium text-[#1F2937]">
                                           {record.remarks}
@@ -888,7 +891,7 @@ export default function SewadarTable({ data, onDataRefresh }: SewadarTableProps)
               );
             })}
           </tbody>
-        </table>  
+        </table>
       </div>
 
       {/* Edit Sewadar Modal */}

@@ -1,11 +1,13 @@
-const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+import { toIsoDate } from './dateFormat';
+
 const PHONE_REGEX = /^[\d+\s()-]{7,16}$/;
 const AADHAR_REGEX = /^(\d{4}[\s-]?\d{4}[\s-]?\d{4}|XXXX-XXXX-\d{4})$/i;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function isValidIsoDate(value?: string | null): boolean {
-  if (!value || !ISO_DATE_REGEX.test(value.trim())) return false;
-  const [y, m, d] = value.trim().split('-').map(Number);
+  const iso = toIsoDate(value);
+  if (!iso) return false;
+  const [y, m, d] = iso.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));
   return (
     dt.getUTCFullYear() === y &&
@@ -30,33 +32,34 @@ export function validateHistoryEntry(
   if (!entry.centre?.trim()) return 'History entry Centre is required.';
   if (!entry.area?.trim()) return 'History entry Area is required.';
 
-  // Allow legacy numeric Excel serials on existing records, but validate any YYYY-MM-DD string
   if (entry.dateOfApproval && entry.dateOfApproval !== '-' && !/^\d+$/.test(entry.dateOfApproval)) {
     if (!isValidIsoDate(entry.dateOfApproval)) {
-      return 'Date of Approval must be a valid YYYY-MM-DD calendar date.';
+      return 'Date of Approval must be a valid DD/MM/YYYY date.';
     }
   }
 
+  const fromIso = toIsoDate(entry.fromDate);
   if (entry.fromDate && entry.fromDate !== '-' && !/^\d+$/.test(entry.fromDate)) {
     if (!isValidIsoDate(entry.fromDate)) {
-      return 'Appointment From Date must be a valid YYYY-MM-DD calendar date.';
+      return 'Appointment From Date must be a valid DD/MM/YYYY date.';
     }
   } else if (requireTillDate) {
     return 'Appointment From Date is required.';
   }
 
+  const tillIso = toIsoDate(entry.tillDate);
   if (requireTillDate) {
     if (!entry.tillDate || !isValidIsoDate(entry.tillDate)) {
-      return 'Valid Till Date is required for new Appointed / Extension records.';
+      return 'Valid Till Date is required in DD/MM/YYYY format.';
     }
-    if (entry.fromDate && isValidIsoDate(entry.fromDate) && entry.tillDate <= entry.fromDate) {
+    if (fromIso && tillIso && tillIso <= fromIso) {
       return 'Valid Till Date must be strictly after From Date.';
     }
   } else if (entry.tillDate && entry.tillDate !== '-' && !/^\d+$/.test(entry.tillDate)) {
     if (!isValidIsoDate(entry.tillDate)) {
-      return 'Valid Till Date must be a valid YYYY-MM-DD calendar date.';
+      return 'Valid Till Date must be a valid DD/MM/YYYY date.';
     }
-    if (entry.fromDate && isValidIsoDate(entry.fromDate) && entry.tillDate <= entry.fromDate) {
+    if (fromIso && tillIso && tillIso <= fromIso) {
       return 'Valid Till Date must be strictly after From Date.';
     }
   }
@@ -107,20 +110,20 @@ export function validateSewadarPayload(
 
   if (options.isCreate) {
     if (!isValidIsoDate(data.dateOfJoining)) {
-      return 'Date of Joining is required and must be a valid YYYY-MM-DD date.';
+      return 'Date of Joining is required in DD/MM/YYYY format.';
     }
   } else if (data.dateOfJoining && data.dateOfJoining !== '-' && !/^\d+$/.test(data.dateOfJoining)) {
     if (!isValidIsoDate(data.dateOfJoining)) {
-      return 'Date of Joining must be a valid YYYY-MM-DD date.';
+      return 'Date of Joining must be a valid DD/MM/YYYY date.';
     }
   }
 
   if (data.dob && data.dob.trim() !== '' && data.dob.trim() !== '-') {
     if (!isValidIsoDate(data.dob)) {
-      return 'Date of Birth must be a valid YYYY-MM-DD date.';
+      return 'Date of Birth must be a valid DD/MM/YYYY date.';
     }
     const today = new Date().toISOString().split('T')[0];
-    if (data.dob >= today) {
+    if (toIsoDate(data.dob) >= today) {
       return 'Date of Birth must be in the past.';
     }
   }
@@ -134,7 +137,7 @@ export function validateSewadarPayload(
 
   if (data.initiationDate && data.initiationDate.trim() !== '' && data.initiationDate.trim() !== '-') {
     if (!isValidIsoDate(data.initiationDate)) {
-      return 'Initiation Date must be a valid YYYY-MM-DD date.';
+      return 'Initiation Date must be a valid DD/MM/YYYY date.';
     }
   }
 
