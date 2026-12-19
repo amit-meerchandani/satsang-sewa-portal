@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 
 export async function logActivity(params: {
@@ -14,7 +15,9 @@ export async function logActivity(params: {
         module: params.module,
         action: params.action,
         recordId: params.recordId !== undefined ? String(params.recordId) : null,
-        details: params.details ?? undefined,
+        details: params.details
+          ? (params.details as Prisma.InputJsonValue)
+          : undefined,
       },
     });
   } catch (err) {
