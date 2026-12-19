@@ -1,13 +1,15 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Check,
   ChevronDown,
   ChevronRight,
   Copy,
   FileSpreadsheet,
   KeyRound,
   LockOpen,
+  Pencil,
   Plus,
   RefreshCw,
   Search,
@@ -40,6 +42,7 @@ type StatusFilter = 'ACTIVE' | 'INACTIVE' | 'ALL';
 export default function UsersPage() {
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [roles, setRoles] = useState<RoleOption[]>([]);
+  const [availableAreas, setAvailableAreas] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
@@ -60,8 +63,13 @@ export default function UsersPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [roleId, setRoleId] = useState<number | ''>('');
-  const [areasText, setAreasText] = useState('');
+  const [assignedAreas, setAssignedAreas] = useState<string[]>([]);
   const [isActive, setIsActive] = useState(true);
+
+  // Inline Area multi-select dropdown state
+  const [areaDropdownOpen, setAreaDropdownOpen] = useState(false);
+  const [areaSearch, setAreaSearch] = useState('');
+  const areaWrapperRef = useRef<HTMLDivElement>(null);
 
   // Reset password modal
   const [resetUser, setResetUser] = useState<UserRecord | null>(null);
@@ -73,16 +81,23 @@ export default function UsersPage() {
     else setLoading(true);
     setError('');
     try {
-      const [usersRes, rolesRes] = await Promise.all([
+      const [usersRes, rolesRes, areasRes] = await Promise.all([
         fetch('/api/users', { cache: 'no-store' }),
         fetch('/api/roles', { cache: 'no-store' }),
+        fetch('/api/areas', { cache: 'no-store' }),
       ]);
       const usersData = await usersRes.json();
       const rolesData = await rolesRes.json();
+      const areasData = await areasRes.json().catch(() => null);
+
       if (!usersRes.ok) throw new Error(usersData.error || 'Failed to load users');
       if (!rolesRes.ok) throw new Error(rolesData.error || 'Failed to load roles');
+
       setUsers(usersData.users || []);
       setRoles(rolesData.roles || []);
+      if (areasRes.ok && Array.isArray(areasData?.areas)) {
+        setAvailableAreas(areasData.areas);
+      }
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Failed to load data');
     } finally {
@@ -93,6 +108,17 @@ export default function UsersPage() {
 
   useEffect(() => {
     loadData();
+  }, []);
+
+  // Close area dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (areaWrapperRef.current && !areaWrapperRef.current.contains(e.target as Node)) {
+        setAreaDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   const filteredUsers = useMemo(() => {
@@ -109,6 +135,12 @@ export default function UsersPage() {
     });
   }, [users, statusFilter, searchQuery]);
 
+  const filteredAreaOptions = useMemo(() => {
+    const q = areaSearch.trim().toLowerCase();
+    if (!q) return availableAreas;
+    return availableAreas.filter((a) => a.toLowerCase().includes(q));
+  }, [availableAreas, areaSearch]);
+
   const selectedRole = roles.find((r) => r.id === Number(roleId));
 
   const toggleExpand = (id: number) => {
@@ -124,7 +156,9 @@ export default function UsersPage() {
     setEmail('');
     setPassword('');
     setRoleId(roles[0]?.id ?? '');
-    setAreasText('');
+    setAssignedAreas([]);
+    setAreaSearch('');
+    setAreaDropdownOpen(false);
     setIsActive(true);
     setModalOpen(true);
   };
@@ -136,7 +170,9 @@ export default function UsersPage() {
     setEmail(user.email || '');
     setPassword('');
     setRoleId(user.roleId);
-    setAreasText((user.assignedAreas || []).join(', '));
+    setAssignedAreas(Array.isArray(user.assignedAreas) ? user.assignedAreas : []);
+    setAreaSearch('');
+    setAreaDropdownOpen(false);
     setIsActive(user.isActive);
     setModalOpen(true);
   };
@@ -148,21 +184,34 @@ export default function UsersPage() {
     setEmail('');
     setPassword('');
     setRoleId(user.roleId);
-    setAreasText((user.assignedAreas || []).join(', '));
+    setAssignedAreas(Array.isArray(user.assignedAreas) ? user.assignedAreas : []);
+    setAreaSearch('');
+    setAreaDropdownOpen(false);
     setIsActive(user.isActive);
     setModalOpen(true);
   };
 
+  const toggleAreaSelection = (area: string) => {
+    setAssignedAreas((prev) =>
+      prev.includes(area) ? prev.filter((a) => a !== area) : [...prev, area]
+    );
+  };
+
+  const removeArea = (area: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setAssignedAreas((prev) => prev.filter((a) => a !== area));
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaving(true);
     setError('');
 
-    const assignedAreas = areasText
-      .split(',')
-      .map((a) => a.trim())
-      .filter(Boolean);
+    if (selectedRole?.dataScope === 'ASSIGNED_AREA' && assignedAreas.length === 0) {
+      setError('Please select at least one assigned area.');
+      return;
+    }
 
+    setSaving(true);
     try {
       const url = editingUser ? `/api/users/${editingUser.id}` : '/api/users';
       const method = editingUser ? 'PUT' : 'POST';
@@ -170,7 +219,7 @@ export default function UsersPage() {
         fullName,
         email: email || null,
         roleId: Number(roleId),
-        assignedAreas,
+        assignedAreas: selectedRole?.dataScope === 'ALL' ? [] : assignedAreas,
         isActive,
       };
       if (!editingUser) payload.username = username;
@@ -394,6 +443,7 @@ export default function UsersPage() {
             <thead>
               <tr className="bg-white border-b border-[#E5E7EB] text-[#374151] font-semibold">
                 <th className="py-3 px-3 w-10" />
+                <th className="py-3 px-2 w-12 text-center">Edit</th>
                 <th className="py-3 px-2 w-12 text-center">Del</th>
                 <th className="py-3 px-2 w-14 text-center">Clone</th>
                 <th className="py-3 px-2 w-20 text-center">Reset PW</th>
@@ -406,13 +456,13 @@ export default function UsersPage() {
             <tbody className="divide-y divide-[#E5E7EB]">
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="py-10 text-center text-[#6B7280]">
+                  <td colSpan={9} className="py-10 text-center text-[#6B7280]">
                     Loading users...
                   </td>
                 </tr>
               ) : filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-10 text-center text-[#6B7280]">
+                  <td colSpan={9} className="py-10 text-center text-[#6B7280]">
                     No users match the current filter.
                   </td>
                 </tr>
@@ -430,6 +480,17 @@ export default function UsersPage() {
                             title={isExpanded ? 'Collapse details' : 'Expand details'}
                           >
                             {isExpanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+                          </button>
+                        </td>
+
+                        <td className="py-2.5 px-2 text-center">
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(user)}
+                            className="p-1.5 rounded text-[#7A1315] hover:bg-[#F8EBEB] cursor-pointer"
+                            title="Edit user"
+                          >
+                            <Pencil size={15} />
                           </button>
                         </td>
 
@@ -501,7 +562,7 @@ export default function UsersPage() {
 
                       {isExpanded && (
                         <tr className="bg-[#FDF8F8]">
-                          <td colSpan={8} className="px-6 py-3">
+                          <td colSpan={9} className="px-6 py-3">
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px]">
                               <div>
                                 <span className="text-[#6B7280] block">Email</span>
@@ -645,18 +706,97 @@ export default function UsersPage() {
               </div>
 
               {selectedRole?.dataScope === 'ASSIGNED_AREA' && (
-                <div>
+                <div ref={areaWrapperRef} className="relative w-full">
                   <label className="block font-semibold text-[#374151] mb-1">
                     Assigned Area(s) <span className="text-rose-600">*</span>
                   </label>
-                  <input
-                    type="text"
-                    required
-                    value={areasText}
-                    onChange={(e) => setAreasText(e.target.value)}
-                    placeholder="Comma-separated, e.g. Jaipur, Bhilwara"
-                    className="w-full px-3 py-2 border border-[#D1D5DB] rounded-md focus:outline-none focus:ring-2 focus:ring-[#7A1315]/20 focus:border-[#7A1315]"
-                  />
+
+                  {/* Selected Chips Box */}
+                  <div
+                    onClick={() => setAreaDropdownOpen((prev) => !prev)}
+                    className={`min-h-[38px] w-full px-3 py-1.5 rounded-md border bg-white flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                      areaDropdownOpen
+                        ? 'border-[#7A1315] ring-2 ring-[#7A1315]/20'
+                        : 'border-[#D1D5DB] hover:border-[#9CA3AF]'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center gap-1.5 flex-1">
+                      {assignedAreas.length === 0 ? (
+                        <span className="text-[#9CA3AF]">Select one or more areas...</span>
+                      ) : (
+                        assignedAreas.map((area) => (
+                          <span
+                            key={area}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F8EBEB] text-[#7A1315] border border-[#7A1315]/20 font-medium"
+                          >
+                            {area}
+                            <button
+                              type="button"
+                              onClick={(e) => removeArea(area, e)}
+                              className="hover:text-rose-800 rounded-full p-0.5 cursor-pointer"
+                              aria-label={`Remove ${area}`}
+                            >
+                              <X size={12} />
+                            </button>
+                          </span>
+                        ))
+                      )}
+                    </div>
+
+                    <ChevronDown
+                      size={15}
+                      className={`text-[#6B7280] flex-shrink-0 transition-transform ${
+                        areaDropdownOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </div>
+
+                  {/* Dropdown Menu */}
+                  {areaDropdownOpen && (
+                    <div className="absolute z-50 mt-1.5 w-full bg-white border border-[#D1D5DB] rounded-md shadow-lg overflow-hidden">
+                      <div className="p-2 border-b border-[#E5E7EB] bg-[#F9FAFB]">
+                        <div className="relative">
+                          <Search
+                            size={13}
+                            className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#9CA3AF]"
+                          />
+                          <input
+                            type="text"
+                            value={areaSearch}
+                            onChange={(e) => setAreaSearch(e.target.value)}
+                            placeholder="Search area..."
+                            className="w-full pl-8 pr-2.5 py-1.5 border border-[#D1D5DB] rounded bg-white text-xs focus:outline-none focus:border-[#7A1315]"
+                          />
+                        </div>
+                      </div>
+
+                      <ul className="max-h-44 overflow-y-auto py-1">
+                        {filteredAreaOptions.length === 0 ? (
+                          <li className="px-3 py-2 text-[#6B7280] text-center">
+                            No matching areas found
+                          </li>
+                        ) : (
+                          filteredAreaOptions.map((area) => {
+                            const isSelected = assignedAreas.includes(area);
+                            return (
+                              <li
+                                key={area}
+                                onClick={() => toggleAreaSelection(area)}
+                                className={`px-3 py-2 flex items-center justify-between cursor-pointer transition-colors ${
+                                  isSelected
+                                    ? 'bg-[#F8EBEB]/70 text-[#7A1315] font-semibold'
+                                    : 'text-[#374151] hover:bg-[#F3F4F6]'
+                                }`}
+                              >
+                                <span>{area}</span>
+                                {isSelected && <Check size={14} className="text-[#7A1315]" />}
+                              </li>
+                            );
+                          })
+                        )}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               )}
 
