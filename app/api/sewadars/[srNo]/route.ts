@@ -2,12 +2,19 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import cloudinary, { extractCloudinaryPublicId } from '@/lib/cloudinary';
 import { validateSewadarPayload } from '@/lib/validation';
+import { getSession } from '@/lib/auth';
+import { canAccessArea, requirePermission } from '@/lib/access';
+import { logActivity } from '@/lib/audit';
 
 export async function PUT(
   req: NextRequest,
   context: { params: Promise<{ srNo: string }> }
 ) {
   try {
+    const session = await getSession();
+    const denied = requirePermission(session, 'sewadar:edit');
+    if (denied) return denied;
+
     const { srNo } = await context.params;
     const numericSrNo = Number(srNo);
 
@@ -15,11 +22,39 @@ export async function PUT(
       return NextResponse.json({ error: 'Invalid Sr No.' }, { status: 400 });
     }
 
+    // Fetch existing record to enforce area-wise access and handle Cloudinary cleanup
+    const existing = await prisma.sewadar.findUnique({
+      where: { srNo: numericSrNo },
+      select: { srNo: true, idNo: true, area: true, photoUrl: true },
+    });
+
+    if (!existing) {
+      return NextResponse.json({ error: 'Sewadar record not found.' }, { status: 404 });
+    }
+
+    if (session!.dataScope === 'ASSIGNED_AREA' && !canAccessArea(session!, existing.area || '')) {
+      return NextResponse.json(
+        { error: 'Forbidden: you can only edit records in your assigned area(s).' },
+        { status: 403 }
+      );
+    }
+
     const body = await req.json();
 
     const validationError = validateSewadarPayload(body, { isCreate: false });
     if (validationError) {
       return NextResponse.json({ error: validationError }, { status: 400 });
+    }
+
+    // If changing the record's area, ensure the user also has access to the target area
+    if (body.area !== undefined && session!.dataScope === 'ASSIGNED_AREA') {
+      const nextArea = String(body.area || '').trim();
+      if (!nextArea || !canAccessArea(session!, nextArea)) {
+        return NextResponse.json(
+          { error: 'Forbidden: you cannot move a record outside your assigned area(s).' },
+          { status: 403 }
+        );
+      }
     }
 
     const { history } = body;
@@ -47,14 +82,7 @@ export async function PUT(
           : null;
 
       if (nextPhotoUrl === null) {
-        const existing = await prisma.sewadar
-          .findUnique({
-            where: { srNo: numericSrNo },
-            select: { photoUrl: true },
-          })
-          .catch(() => null);
-
-        const oldPublicId = extractCloudinaryPublicId(existing?.photoUrl);
+        const oldPublicId = extractCloudinaryPublicId(existing.photoUrl);
         if (oldPublicId) {
           await cloudinary.uploader.destroy(oldPublicId).catch(() => {});
         }
@@ -117,7 +145,19 @@ export async function PUT(
       }
     }
 
-    // 3. Fetch and return the updated Sewadar with sorted history
+    // 3. Log activity
+    await logActivity({
+      userId: session!.userId,
+      module: 'SEWADAR',
+      action: 'EDIT',
+      recordId: numericSrNo,
+      details: {
+        idNo: (updateData.idNo as string) || existing.idNo,
+        area: (updateData.area as string) || existing.area || null,
+      },
+    });
+
+    // 4. Fetch and return the updated Sewadar with sorted history
     const updated = await prisma.sewadar.findUnique({
       where: { srNo: numericSrNo },
       include: {
@@ -129,6 +169,72 @@ export async function PUT(
   } catch (error: unknown) {
     console.error('PUT /api/sewadars/[srNo] error:', error);
     const message = error instanceof Error ? error.message : 'Failed to update sewadar';
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  _req: NextRequest,
+  context: { params: Promise<{ srNo: string }> }
+) {
+  try {
+    const session = await getSession();
+    const denied = requirePermission(session, 'sewadar:delete');
+    if (denied) return denied;
+
+    const { srNo } = await context.params;
+    const numericSrNo = Number(srNo);
+
+    if (Number.isNaN(numericSrNo)) {
+      return NextResponse.json({ error: 'Invalid Sr No.' }, { status: 400 });
+    }
+
+    const existing = await prisma.sewadar.findUnique({
+      where: { srNo: numericSrNo },
+      select: { srNo: true, idNo: true, area: true, photoUrl: true },
+    });
+
+    if (!existing) {
+      return NextResponse.json({ error: 'Sewadar record not found.' }, { status: 404 });
+    }
+
+    if (session!.dataScope === 'ASSIGNED_AREA' && !canAccessArea(session!, existing.area || '')) {
+      return NextResponse.json(
+        { error: 'Forbidden: you can only delete records in your assigned area(s).' },
+        { status: 403 }
+      );
+    }
+
+    // 1. Delete associated Cloudinary photo if present
+    const oldPublicId = extractCloudinaryPublicId(existing.photoUrl);
+    if (oldPublicId) {
+      await cloudinary.uploader.destroy(oldPublicId).catch(() => {});
+    }
+
+    // 2. Delete HistoryRecords and Sewadar sequentially (no HTTP transactions)
+    await prisma.historyRecord.deleteMany({
+      where: { sewadarSrNo: numericSrNo },
+    });
+    await prisma.sewadar.delete({
+      where: { srNo: numericSrNo },
+    });
+
+    // 3. Log activity
+    await logActivity({
+      userId: session!.userId,
+      module: 'SEWADAR',
+      action: 'DELETE',
+      recordId: numericSrNo,
+      details: {
+        idNo: existing.idNo,
+        area: existing.area || null,
+      },
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (error: unknown) {
+    console.error('DELETE /api/sewadars/[srNo] error:', error);
+    const message = error instanceof Error ? error.message : 'Failed to delete sewadar';
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

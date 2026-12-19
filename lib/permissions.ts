@@ -1,24 +1,29 @@
 export interface PermissionDef {
   key: string;
   label: string;
-  group: string;
+  group: 'Bal Satsang & Bal Pathi' | 'SK / SR / Parhi / Ground Pathi' | 'Administration';
 }
 
 export const ALL_PERMISSIONS: PermissionDef[] = [
-  // Dashboard & Sewadars
-  { key: 'dashboard:view', label: 'View Dashboard', group: 'Sewadars' },
-  { key: 'sewadar:create', label: 'Add New Sewadar', group: 'Sewadars' },
-  { key: 'sewadar:edit', label: 'Edit Sewadar & History', group: 'Sewadars' },
-  { key: 'sewadar:delete', label: 'Delete History / Records', group: 'Sewadars' },
-  { key: 'sewadar:export', label: 'Export to Excel', group: 'Sewadars' },
+  // Module 1: Baal Satsang & Baal Pathi
+  { key: 'bal_satsang:view',   label: 'View',   group: 'Bal Satsang & Bal Pathi' },
+  { key: 'bal_satsang:export', label: 'Export', group: 'Bal Satsang & Bal Pathi' },
+  { key: 'bal_satsang:add',    label: 'Add',    group: 'Bal Satsang & Bal Pathi' },
+  { key: 'bal_satsang:edit',   label: 'Edit',   group: 'Bal Satsang & Bal Pathi' },
+  { key: 'bal_satsang:delete', label: 'Delete', group: 'Bal Satsang & Bal Pathi' },
 
-  // Baal Satsang & Bulk Import
-  { key: 'baal_satsang:view', label: 'View Baal Satsang', group: 'Modules' },
-  { key: 'bulk_import:access', label: 'Access Bulk Import', group: 'Modules' },
+  // Module 2: Satsang Karta / Satsang Reader / Parhi / Ground Pathi
+  { key: 'sewadar:view',   label: 'View',        group: 'SK / SR / Parhi / Ground Pathi' },
+  { key: 'sewadar:export', label: 'Export',      group: 'SK / SR / Parhi / Ground Pathi' },
+  { key: 'sewadar:add',    label: 'Add',         group: 'SK / SR / Parhi / Ground Pathi' },
+  { key: 'sewadar:edit',   label: 'Edit',        group: 'SK / SR / Parhi / Ground Pathi' },
+  { key: 'sewadar:delete', label: 'Delete',      group: 'SK / SR / Parhi / Ground Pathi' },
+  { key: 'sewadar:import', label: 'Bulk Import', group: 'SK / SR / Parhi / Ground Pathi' },
 
-  // User Management
-  { key: 'users:manage', label: 'Manage Users', group: 'Administration' },
-  { key: 'roles:manage', label: 'Manage Roles & Rights', group: 'Administration' },
+  // Administration
+  { key: 'users:manage',    label: 'Manage Users',          group: 'Administration' },
+  { key: 'roles:manage',    label: 'Manage Roles & Rights', group: 'Administration' },
+  { key: 'audit_logs:view', label: 'View Activity Logs',    group: 'Administration' },
 ];
 
 export const ALL_PERMISSION_KEYS = ALL_PERMISSIONS.map((p) => p.key);

@@ -1,10 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { validateSewadarPayload } from '@/lib/validation';
+import { getSession } from '@/lib/auth';
+import { canAccessArea, getAreaFilter, requirePermission, SessionUser } from '@/lib/access';
+import { logActivity } from '@/lib/audit';
 
-async function fetchSewadarsWithRetry(category: string | null) {
+async function fetchSewadarsWithRetry(session: SessionUser, category: string | null) {
+  const areaFilter = getAreaFilter(session, 'area');
+  const where = {
+    ...(category ? { category } : {}),
+    ...areaFilter,
+  };
+
   const query = {
-    where: category ? { category } : undefined,
+    where: Object.keys(where).length > 0 ? where : undefined,
     include: {
       history: {
         orderBy: { dateOfApproval: 'desc' as const },
@@ -24,9 +33,27 @@ async function fetchSewadarsWithRetry(category: string | null) {
 
 export async function GET(req: NextRequest) {
   try {
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const perms = Array.isArray(session.permissions) ? session.permissions : [];
+    const canView =
+      perms.includes('sewadar:view') ||
+      perms.includes('dashboard:view') ||
+      perms.includes('*');
+
+    if (!canView) {
+      return NextResponse.json(
+        { error: 'Forbidden: insufficient permissions' },
+        { status: 403 }
+      );
+    }
+
     const { searchParams } = new URL(req.url);
     const category = searchParams.get('category');
-    const sewadars = await fetchSewadarsWithRetry(category);
+    const sewadars = await fetchSewadarsWithRetry(session, category);
 
     // Ensure only valid HTTP(S) URLs are returned so legacy base64 strings don't bloat table loads
     const sanitized = sewadars.map((s) => ({
@@ -44,6 +71,10 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const session = await getSession();
+    const denied = requirePermission(session, 'sewadar:add');
+    if (denied) return denied;
+
     const body = await req.json();
 
     const validationError = validateSewadarPayload(body, { isCreate: true });
@@ -52,6 +83,17 @@ export async function POST(req: NextRequest) {
     }
 
     const { history, ...sewadarData } = body;
+
+    // Enforce area-wise restriction on record creation
+    if (session!.dataScope === 'ASSIGNED_AREA') {
+      const targetArea = String(sewadarData.area || '').trim();
+      if (!targetArea || !canAccessArea(session!, targetArea)) {
+        return NextResponse.json(
+          { error: 'Forbidden: you can only add records for your assigned area(s).' },
+          { status: 403 }
+        );
+      }
+    }
 
     // 1. Create the main Sewadar record first (single HTTP query, no implicit transaction)
     const created = await prisma.sewadar.create({
@@ -79,7 +121,19 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 3. Return the created record with sorted history
+    // 3. Log activity asynchronously (non-blocking)
+    await logActivity({
+      userId: session!.userId,
+      module: 'SEWADAR',
+      action: 'ADD',
+      recordId: created.srNo,
+      details: {
+        idNo: created.idNo,
+        area: sewadarData.area || null,
+      },
+    });
+
+    // 4. Return the created record with sorted history
     const fullRecord = await prisma.sewadar.findUnique({
       where: { srNo: created.srNo },
       include: {

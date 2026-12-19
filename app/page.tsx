@@ -17,11 +17,13 @@ import {
   AlertTriangle,
   Clock,
   CheckCircle2,
+  AlertCircle,
 } from 'lucide-react';
 
 export default function DashboardPage() {
   const [regularSewadars, setRegularSewadars] = useState<Sewadar[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string>('');
   const [activeTab, setActiveTab] = useState<DashboardTab>('ALL');
 
   // Filter States
@@ -36,12 +38,23 @@ export default function DashboardPage() {
   const fetchSewadars = useCallback(async () => {
     try {
       setIsLoading(true);
+      setError('');
       const res = await fetch('/api/sewadars?category=Regular', { cache: 'no-store' });
-      if (!res.ok) throw new Error('Failed to load records');
-      const data: Sewadar[] = await res.json();
-      setRegularSewadars(data);
+      const payload = await res.json().catch(() => null);
+
+      if (!res.ok) {
+        const message =
+          payload?.error || `Failed to load records (${res.status})`;
+        throw new Error(message);
+      }
+
+      setRegularSewadars(Array.isArray(payload) ? payload : []);
     } catch (err) {
-      console.error(err);
+      const message =
+        err instanceof Error ? err.message : 'Failed to load records';
+      console.error('Dashboard fetchSewadars error:', message);
+      setError(message);
+      setRegularSewadars([]);
     } finally {
       setIsLoading(false);
     }
@@ -157,6 +170,23 @@ export default function DashboardPage() {
           counts={counts}
         />
       </div>
+
+      {/* API Error Alert */}
+      {error && (
+        <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-between gap-3 text-xs text-rose-700">
+          <div className="flex items-center gap-2 font-medium">
+            <AlertCircle size={16} className="flex-shrink-0" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={fetchSewadars}
+            className="px-3 py-1 rounded bg-white border border-rose-300 text-rose-700 font-semibold hover:bg-rose-100 transition-colors cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* Renewal & Expiry Tracking Summary Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -374,9 +404,9 @@ export default function DashboardPage() {
           <span>Loading sewadar records from database...</span>
         </div>
       ) : (
-        <SewadarTable 
-          data={filteredData} 
-          onDataRefresh={fetchSewadars} 
+        <SewadarTable
+          data={filteredData}
+          onDataRefresh={fetchSewadars}
         />
       )}
     </div>

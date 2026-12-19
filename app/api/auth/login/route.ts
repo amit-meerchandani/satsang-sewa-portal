@@ -42,13 +42,15 @@ export async function POST(req: NextRequest) {
     }
 
     const token = await createSessionToken({
-      userId: user.id,
-      username: user.username,
-      fullName: user.fullName,
-      roleId: user.role.id,
-      roleName: user.role.name,
-      permissions: user.role.permissions,
-    });
+  userId: user.id,
+  username: user.username,
+  fullName: user.fullName,
+  roleId: user.role.id,
+  roleName: user.role.name,
+  dataScope: user.role.dataScope,       // <-- 'ALL' | 'ASSIGNED_AREA'
+  assignedAreas: user.assignedAreas,    // <-- e.g. ['Jaipur', 'Bhilwara']
+  permissions: user.role.permissions,
+});
 
     const res = NextResponse.json({
       user: {

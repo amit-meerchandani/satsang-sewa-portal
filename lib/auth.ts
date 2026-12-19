@@ -17,6 +17,8 @@ export interface SessionPayload {
   fullName: string;
   roleId: number;
   roleName: string;
+  dataScope: 'ALL' | 'ASSIGNED_AREA';
+  assignedAreas: string[];
   permissions: string[];
 }
 
@@ -31,7 +33,20 @@ export async function createSessionToken(payload: SessionPayload): Promise<strin
 export async function verifySessionToken(token: string): Promise<SessionPayload | null> {
   try {
     const { payload } = await jwtVerify(token, getSecretKey());
-    return payload as unknown as SessionPayload;
+    return {
+      userId: Number(payload.userId),
+      username: String(payload.username || ''),
+      fullName: String(payload.fullName || ''),
+      roleId: Number(payload.roleId),
+      roleName: String(payload.roleName || ''),
+      dataScope: payload.dataScope === 'ALL' ? 'ALL' : 'ASSIGNED_AREA',
+      assignedAreas: Array.isArray(payload.assignedAreas)
+        ? payload.assignedAreas.map(String)
+        : [],
+      permissions: Array.isArray(payload.permissions)
+        ? payload.permissions.map(String)
+        : [],
+    };
   } catch {
     return null;
   }
@@ -43,3 +58,6 @@ export async function getCurrentSession(): Promise<SessionPayload | null> {
   if (!token) return null;
   return verifySessionToken(token);
 }
+
+// Alias so routes importing `getSession` work seamlessly
+export const getSession = getCurrentSession;
